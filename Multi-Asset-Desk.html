@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0e13">
+<title>CRYPTO &amp; GOLD DESK</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:#0b0e13;color:#e5e7eb;padding:10px;font-size:15px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+
+  header{background:linear-gradient(135deg,#0f1b26,#0b1219);border-radius:13px;padding:13px 16px;
+         border:1px solid #1e2d3d}
+  header h1{font-size:16px;color:#fff;letter-spacing:.4px}
+  header p{font-size:11px;color:#61788f;margin-top:2px}
+
+  .assets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .assets button{padding:13px 6px;border-radius:11px;border:2px solid #1e2d3d;background:#0e141b;
+       color:#61788f;font-size:14px;font-weight:900;font-family:inherit;cursor:pointer;
+       display:flex;flex-direction:column;gap:3px;align-items:center}
+  .assets button small{font-size:9px;font-weight:700;opacity:.75;letter-spacing:.4px}
+  .assets button.on{border-color:#22d3ee;background:rgba(34,211,238,.12);color:#67e8f9}
+  @media(max-width:520px){.assets button{font-size:12px;padding:11px 3px}}
+
+  .card{background:#0e141b;border:1px solid #1e2d3d;border-radius:12px;overflow:hidden}
+  .card>h2{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#61788f;padding:10px 14px;
+           background:#111a23;border-bottom:1px solid #1e2d3d;display:flex;justify-content:space-between;
+           align-items:center;font-weight:800}
+  .pad{padding:13px 14px}
+
+  label.f{display:block;font-size:10px;color:#61788f;text-transform:uppercase;letter-spacing:.6px;
+          margin-bottom:4px;font-weight:800}
+  input,select{font-family:inherit;background:#080c10;border:1px solid #253244;border-radius:8px;
+       color:#fff;font-size:15px;padding:9px 8px;width:100%;font-weight:800;text-align:center}
+  input:focus,select:focus{outline:none;border-color:#22d3ee}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px}
+  .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+
+  .verdict{border-radius:12px;padding:14px 16px;border:2px solid #1e2d3d;background:#080c10}
+  .verdict .act{font-size:25px;font-weight:900;line-height:1.1;letter-spacing:.3px}
+  .verdict .sub{font-size:12.5px;color:#61788f;margin-top:6px;line-height:1.45}
+  .v-buy{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.09)}.v-buy .act{color:#4ade80}
+  .v-sell{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.09)}.v-sell .act{color:#f87171}
+  .v-wait{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08)}.v-wait .act{color:#fbbf24}
+  .v-info{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.08)}.v-info .act{color:#67e8f9}
+
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:11px}
+  .kv .b{background:#080c10;border:1px solid #253244;border-radius:9px;padding:9px 10px}
+  .kv .b .k{font-size:9px;color:#61788f;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  .kv .b .v{font-size:15px;font-weight:900;margin-top:2px;color:#fff;word-break:break-word}
+  .kv .b .v small{font-size:9.5px;color:#61788f;font-weight:700;display:block}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:#61788f;background:#111a23;
+     padding:8px 4px;text-align:center;font-weight:800;border-bottom:1px solid #1e2d3d}
+  td{border-bottom:1px solid #16202b;padding:4px;text-align:center;font-size:12px;color:#c3ccd8}
+  td input,td select{font-size:13px;padding:7px 4px;font-weight:800}
+
+  .dist{font-size:11px;color:#61788f;font-weight:800}
+  .dist.now{color:#fff;background:rgba(34,211,238,.2);border-radius:5px;padding:3px 0}
+  .dist.near{color:#fbbf24}
+  .pos{color:#4ade80!important;font-weight:900}
+  .neg{color:#f87171!important;font-weight:900}
+
+  .qrow{display:flex;gap:9px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+  .qk{font-size:10.5px;color:#61788f;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+      min-width:104px;flex-shrink:0}
+  .qs{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+  .qs b{font-size:11.5px;font-weight:800;padding:8px 10px;border-radius:8px;border:1px solid #253244;
+        background:#080c10;color:#61788f;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .qs b.on.buy{background:rgba(34,197,94,.18);border-color:#22c55e;color:#4ade80}
+  .qs b.on.sell{background:rgba(239,68,68,.18);border-color:#ef4444;color:#f87171}
+  .qs b.on.neu{background:rgba(107,114,128,.22);border-color:#6b7280;color:#d1d5db}
+  @media(max-width:600px){.qk{min-width:100%;font-size:9.5px}}
+
+  .note{font-size:11px;color:#4a5b6d;line-height:1.5;margin-top:9px}
+  .note b{color:#7b8fa3}
+  .x{background:transparent;border:0;color:#4a5b6d;font-size:17px;padding:7px;cursor:pointer}
+  .x:active{color:#f87171}
+  button.act{font-family:inherit;font-size:12.5px;font-weight:800;border-radius:9px;border:1px solid #253244;
+       background:#172230;color:#c3ccd8;padding:10px 13px;cursor:pointer}
+  button.act.primary{background:#22d3ee;border-color:#22d3ee;color:#032028}
+  .bigbtn{width:100%;padding:14px;border-radius:11px;border:0;background:#22d3ee;color:#032028;
+          font-size:15px;font-weight:900;font-family:inherit;cursor:pointer;margin-top:10px}
+
+  .warn{background:rgba(34,197,94,.09);border:2px solid rgba(34,197,94,.4);border-radius:11px;
+        padding:11px 13px;margin-top:10px}
+  .warn .t{font-size:13px;font-weight:900;color:#4ade80}
+  .warn .d{font-size:11.5px;color:#9ca3af;margin-top:4px;line-height:1.5}
+  .warn.bad{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.4)}
+  .warn.bad .t{color:#f87171}
+
+  @media print{body{background:#fff;color:#111}.assets,button{display:none}
+    .card{background:#fff;border-color:#ccc}th{background:#eee;color:#333}
+    input,select{background:#fff;color:#111;border-color:#bbb}}
+
+  /* ===== app lock ===== */
+  #lockScreen{position:fixed;inset:0;z-index:9999;background:#0b0e13;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+  #lockScreen.hide{display:none}
+  #lockScreen .lt{font-size:15px;font-weight:900;color:#fff;letter-spacing:.5px;text-align:center}
+  #lockScreen .ls{font-size:11.5px;color:#5f6b7a;text-align:center;line-height:1.5;max-width:280px}
+  #lockScreen input{width:190px;background:#080c10;border:2px solid #2b3441;border-radius:11px;color:#fff;
+    font-size:26px;font-weight:900;padding:13px;text-align:center;letter-spacing:12px;font-family:inherit}
+  #lockScreen input:focus{outline:none;border-color:#22d3ee}
+  #lockScreen button{padding:13px 30px;border-radius:11px;border:0;background:#22d3ee;color:#032028;
+    font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
+  #lockScreen .err{color:#f87171;font-size:12px;font-weight:800;min-height:16px}
+  #lockScreen .hint{color:#4a5b6d;font-size:10.5px}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+  <div class="lt">CRYPTO &amp; GOLD DESK</div>
+  <div class="ls">PIN daalo</div>
+  <input id="lockPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off">
+  <div class="err" id="lockErr"></div>
+  <button id="lockBtn">Unlock</button>
+  <div class="hint">Ye screen lock hai — asli security GitHub login (2FA) se aati hai.</div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <h1>CRYPTO &amp; GOLD DESK</h1>
+    <p>BTC · ETH · GOLD — NIFTY ke liye alag app hai</p>
+  </header>
+
+  <div class="assets" style="grid-template-columns:repeat(3,1fr)">
+    <button data-a="BTC" class="on">BTC<small>USD</small></button>
+    <button data-a="ETH">ETH<small>USD</small></button>
+    <button data-a="GOLD">GOLD<small>XAU</small></button>
+  </div>
+
+  <!-- PRICE + LEVELS -->
+  <div class="card">
+    <h2><span id="assetHead">BTC — price &amp; levels</span>
+        <button class="act primary" id="addlvl">+ Level</button></h2>
+    <div class="pad">
+      <div class="g3" style="margin-bottom:11px">
+        <div><label class="f">Price</label><input id="px" type="number" step="0.01" placeholder="—" style="font-size:19px"></div>
+        <div><label class="f">Zone ± (pts)</label><input id="zone" type="number" step="1" value="8"></div>
+        <div><label class="f">SL distance (pts)</label><input id="slpts" type="number" step="1" value="20"></div>
+      </div>
+
+      <div class="verdict v-wait" id="lv">
+        <div class="act" id="lact">PRICE DAALO</div>
+        <div class="sub" id="lsub">Price type karo — level paas hai ya nahi, bata dunga.</div>
+        <div class="kv" id="lkv" style="display:none">
+          <div class="b"><div class="k">Support</div><div class="v" id="l-ns">—</div></div>
+          <div class="b"><div class="k">Resistance</div><div class="v" id="l-nr">—</div></div>
+          <div class="b"><div class="k">Entry / SL</div><div class="v" id="l-es">—</div></div>
+          <div class="b"><div class="k">Target</div><div class="v" id="l-tg">—</div></div>
+          <div class="b"><div class="k">R : R</div><div class="v" id="l-rr">—</div></div>
+          <div class="b"><div class="k">Size</div><div class="v" id="l-qty">—</div></div>
+        </div>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead><tr><th style="width:28%">Price</th><th style="width:26%">Type</th><th style="width:28%">Label</th><th style="width:12%">Dist</th><th style="width:6%"></th></tr></thead>
+        <tbody id="lbody"></tbody>
+      </table>
+      <div class="note">Zone ke andar = trade level. Bahar = <b>NO TRADE</b>. Levels edit kar sakte ho.<br>
+        <b>NIFTY</b> ke liye alag app hai (Nifty-One-Desk) — wahan FII data bhi hai.</div>
+    </div>
+  </div>
+
+  <!-- CONFLUENCE -->
+  <div class="card">
+    <h2>Confluence → YES / NO <span style="font-weight:700;color:#22d3ee;font-size:10px">sirf tap karo</span></h2>
+    <div class="pad">
+      <div class="qrow"><div class="qk">RSI (14)</div><div class="qs" data-set="rsi">
+        <b data-v="25">&lt;30</b><b data-v="38">30–45</b><b data-v="50">45–55</b><b data-v="62">55–70</b><b data-v="78">70+</b>
+      </div></div>
+      <div class="qrow"><div class="qk">Price vs VWAP</div><div class="qs" data-set="vwap">
+        <b data-v="up">Above</b><b data-v="down">Below</b></div></div>
+      <div class="qrow"><div class="qk">Supertrend</div><div class="qs" data-set="st">
+        <b data-v="up">UP</b><b data-v="down">DOWN</b></div></div>
+      <div class="qrow"><div class="qk">EMA 9 / 21</div><div class="qs" data-set="ema">
+        <b data-v="up">9 &gt; 21</b><b data-v="down">9 &lt; 21</b><b data-v="flat">Flat</b></div></div>
+      <div class="qrow"><div class="qk">Volume</div><div class="qs" data-set="vol">
+        <b data-v="hi">Above avg</b><b data-v="lo">Below avg</b></div></div>
+      <div class="qrow"><div class="qk">Price vs SSL</div><div class="qs" data-set="ssl">
+        <b data-v="up">Above</b><b data-v="down">Below</b></div></div>
+      <div class="qrow"><div class="qk">Price vs BSL</div><div class="qs" data-set="bsl">
+        <b data-v="up">Above</b><b data-v="down">Below</b></div></div>
+      <div class="qrow"><div class="qk">RSI divergence</div><div class="qs" data-set="div">
+        <b data-v="bh">Bull hid</b><b data-v="br">Bull reg</b><b data-v="no">None</b>
+        <b data-v="sh">Bear hid</b><b data-v="sr">Bear reg</b></div></div>
+
+      <div class="verdict v-wait" id="cv" style="margin-top:12px">
+        <div class="act" id="cact">TAP KARO</div>
+        <div class="sub" id="csub">Chart dekho, jo dikhe tap karo. Kam se kam 4 tap chahiye.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="card">
+    <h2>Final call</h2>
+    <div class="pad">
+      <div class="verdict v-wait" id="fv">
+        <div class="act" id="fact">—</div>
+        <div class="sub" id="fsub">Level + confluence dono chahiye.</div>
+      </div>
+
+      <div class="g2" style="margin-top:11px">
+        <div><label class="f">Risk per trade</label><input id="risk" type="number" step="1" value="400"></div>
+        <div><label class="f">FX rate (USD→₹)</label><input id="fx" type="number" step="0.5" value="90"></div>
+      </div>
+
+      <div class="warn" id="sizing">
+        <div class="t" id="sz-t">—</div>
+        <div class="d" id="sz-d"></div>
+      </div>
+
+      <button class="bigbtn" id="logBtn">Journal me note karo (copy)</button>
+      <div class="note" id="logOut"></div>
+
+      <div class="g2" style="margin-top:11px">
+        <button class="act" id="bkBtn">Backup</button>
+        <button class="act" id="rsBtn">Restore</button>
+      </div>
+      <input type="file" id="rsFile" accept=".json,application/json" style="display:none">
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var K = "crypto.gold.desk.v1";
+
+  var ASSETS = {
+    BTC: { name:"BTC", unit:"BTC", cur:"$", lot:0.001, delta:1, dec:1, zone:60, slpts:250, risk:5,
+      levels:[
+        {p:46800,t:"sup",l:"24h low"},{p:46500,t:"sup",l:"Support"},
+        {p:47200,t:"piv",l:"Pivot"},{p:47500,t:"res",l:"Mid"},
+        {p:48000,t:"res",l:"Round"},{p:48325,t:"res",l:"24h high"}
+      ]},
+    ETH: { name:"ETH", unit:"ETH", cur:"$", lot:0.01, delta:1, dec:2, zone:3, slpts:8, risk:5,
+      levels:[
+        {p:1450,t:"sup",l:"Support"},{p:1457,t:"sup",l:"24h low"},
+        {p:1470,t:"piv",l:"Pivot"},{p:1490,t:"res",l:"24h high"},
+        {p:1500,t:"res",l:"Round"},{p:1520,t:"res",l:"Res"}
+      ]},
+    GOLD: { name:"GOLD", unit:"oz", cur:"$", lot:0.01, delta:1, dec:2, zone:4, slpts:10, risk:5,
+      levels:[
+        {p:3660,t:"sup",l:"Support"},{p:3680,t:"sup",l:"S1"},
+        {p:3693,t:"piv",l:"Pivot"},{p:3700,t:"res",l:"Round"},
+        {p:3720,t:"res",l:"R1"},{p:3750,t:"res",l:"Res"}
+      ]}
+  };
+
+  var CONF_DEF = {rsi:null, vwap:"", st:"", ema:"", vol:"", ssl:"", bsl:"", div:""};
+
+  var S = { cur:"BTC", fx:90, data:{} };
+  Object.keys(ASSETS).forEach(function(k){
+    var a = ASSETS[k];
+    S.data[k] = {
+      px:null, zone:a.zone, slpts:a.slpts, risk:a.risk,
+      levels: a.levels.map(function(l){ return {p:l.p,t:l.t,l:l.l}; }),
+      conf: Object.assign({}, CONF_DEF)
+    };
+  });
+
+  function $(i){ return document.getElementById(i); }
+  function num(v){ var x = parseFloat(v); return isNaN(x)?null:x; }
+  function fm(n){
+    if(n === null || n === undefined) return "—";
+    var d = Math.abs(n) >= 1000 ? 0 : 2;
+    return n.toLocaleString("en-IN", {minimumFractionDigits:d, maximumFractionDigits:2});
+  }
+  function fmP(n){ return n===null?"—":n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function A(){ return ASSETS[S.cur]; }
+  function D(){ return S.data[S.cur]; }
+
+  function save(){ try{ localStorage.setItem(K, JSON.stringify(S)); }catch(e){} }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(K)||"null");
+      if(!o) return;
+      if(o.cur && ASSETS[o.cur]) S.cur = o.cur;
+      if(typeof o.fx === "number") S.fx = o.fx;
+      if(o.data){
+        Object.keys(ASSETS).forEach(function(k){
+          var src = o.data[k]; if(!src) return;
+          var dst = S.data[k];
+          if(src.px !== undefined) dst.px = src.px;
+          if(typeof src.zone === "number") dst.zone = src.zone;
+          if(typeof src.slpts === "number") dst.slpts = src.slpts;
+          if(typeof src.risk === "number") dst.risk = src.risk;
+          if(Array.isArray(src.levels) && src.levels.length) dst.levels = src.levels;
+          if(src.conf) dst.conf = Object.assign({}, CONF_DEF, src.conf);
+        });
+      }
+    }catch(e){}
+  }
+
+  /* ---------- asset switch ---------- */
+  document.querySelectorAll(".assets button").forEach(function(b){
+    b.addEventListener("click", function(){
+      S.cur = b.dataset.a;
+      save(); paint();
+    });
+  });
+
+  function paint(){
+    document.querySelectorAll(".assets button").forEach(function(x){
+      x.className = (x.dataset.a === S.cur) ? "on" : "";
+    });
+    var a = A(), d = D();
+    $("assetHead").textContent = a.name + " — price & levels";
+    $("px").value = d.px === null ? "" : d.px;
+    $("px").placeholder = "e.g. " + fm(a.levels[0].p);
+    $("zone").value = d.zone;
+    $("slpts").value = d.slpts;
+    $("risk").value = d.risk;
+    $("fx").value = S.fx;
+
+    renderLevels(); paintTaps(); engine();
+  }
+
+  /* ---------- levels ---------- */
+  function renderLevels(){
+    var d = D(), tb = $("lbody");
+    tb.innerHTML = "";
+    d.levels.forEach(function(lv,i){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="number" step="0.01" value="'+lv.p+'" data-i="'+i+'" data-f="p"></td>'+
+        '<td><select data-i="'+i+'" data-f="t">'+
+          '<option value="sup"'+(lv.t==="sup"?" selected":"")+'>Support</option>'+
+          '<option value="res"'+(lv.t==="res"?" selected":"")+'>Resistance</option>'+
+          '<option value="piv"'+(lv.t==="piv"?" selected":"")+'>Pivot</option></select></td>'+
+        '<td><input type="text" value="'+(lv.l||"").replace(/"/g,"&quot;")+'" data-i="'+i+'" data-f="l" style="font-size:12px"></td>'+
+        '<td class="dist" data-d="'+i+'">—</td>'+
+        '<td><button class="x" data-del="'+i+'">&times;</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll("input,select").forEach(function(el){
+      el.addEventListener("input", function(){
+        var i = +el.dataset.i, f = el.dataset.f;
+        if(f === "p"){ var v = num(el.value); D().levels[i].p = (v===null?el.value:v); }
+        else D().levels[i][f] = el.value;
+        save(); engine();
+      });
+    });
+    tb.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        D().levels.splice(+b.dataset.del,1); save(); renderLevels(); engine();
+      });
+    });
+  }
+
+  /* ---------- taps ---------- */
+  function btnTone(key, v){
+    var G = {rsi:{"25":"buy","38":"sell","50":"neu","62":"buy","78":"sell"},
+             vwap:{"up":"buy","down":"sell"}, st:{"up":"buy","down":"sell"},
+             ema:{"up":"buy","down":"sell","flat":"neu"}, vol:{"hi":"neu","lo":"neu"},
+             ssl:{"up":"buy","down":"sell"}, bsl:{"up":"buy","down":"sell"},
+             div:{"bh":"buy","br":"buy","no":"neu","sh":"sell","sr":"sell"}};
+    return (G[key] && G[key][v]) || "neu";
+  }
+
+  function paintTaps(){
+    var c = D().conf;
+    document.querySelectorAll(".qs").forEach(function(grp){
+      var key = grp.dataset.set;
+      grp.querySelectorAll("b").forEach(function(b){
+        var on = String(b.dataset.v) === String(c[key]);
+        b.className = on ? ("on " + btnTone(key, b.dataset.v)) : "";
+      });
+    });
+  }
+
+  document.querySelectorAll(".qs").forEach(function(grp){
+    grp.querySelectorAll("b").forEach(function(b){
+      b.addEventListener("click", function(){
+        var key = grp.dataset.set, val = b.dataset.v, c = D().conf;
+        if(String(c[key]) === String(val)) c[key] = CONF_DEF[key];
+        else c[key] = (key === "rsi") ? parseFloat(val) : val;
+        save(); paintTaps(); engine();
+      });
+    });
+  });
+
+  /* ---------- engine ---------- */
+  function engine(){
+    var d = D(), a = A();
+    var px = num($("px").value);
+    d.px = px;
+    d.zone = num($("zone").value) || a.zone;
+    d.slpts = num($("slpts").value) || a.slpts;
+    d.risk = num($("risk").value) || a.risk;
+    S.fx = num($("fx").value) || 90;
+
+    var zone = d.zone;
+
+    // distance column
+    d.levels.forEach(function(lv,i){
+      var cell = document.querySelector('[data-d="'+i+'"]');
+      if(!cell) return;
+      var p = typeof lv.p === "number" ? lv.p : num(lv.p);
+      if(px === null || p === null){ cell.textContent = "—"; cell.className = "dist"; return; }
+      var dd = p - px;
+      cell.textContent = (dd>0?"+":"") + (Math.abs(dd)>=100?dd.toFixed(0):dd.toFixed(1));
+      cell.className = "dist" + (Math.abs(dd)<=zone ? " now" : (Math.abs(dd)<=zone*3 ? " near" : ""));
+    });
+
+    // ---- LEVEL VERDICT ----
+    var lv = $("lv"), lact = $("lact"), lsub = $("lsub"), lkv = $("lkv");
+    var levelOk = null, levelDir = null, plan = null;
+
+    if(px !== null){
+      var valid = d.levels.map(function(l){
+        return {p: typeof l.p === "number" ? l.p : num(l.p), t:l.t, l:l.l||""};
+      }).filter(function(l){ return l.p !== null; }).sort(function(x,y){ return x.p-y.p; });
+
+      if(valid.length){
+        var below = null, above = null;
+        valid.forEach(function(l){
+          if(l.p <= px){ if(!below || l.p > below.p) below = l; }
+          if(l.p >= px){ if(!above || l.p < above.p) above = l; }
+        });
+        var dD = below ? px - below.p : null;
+        var dU = above ? above.p - px : null;
+
+        var at = null, dir = null;
+        if(dD !== null && dD <= zone){ at = below; dir = "down"; }
+        if(dU !== null && dU <= zone){ if(at === null || dU < dD){ at = above; dir = "up"; } }
+
+        $("l-ns").innerHTML = below ? fm(below.p)+' <small>'+(below.l||"S")+'</small>' : "—";
+        $("l-nr").innerHTML = above ? fm(above.p)+' <small>'+(above.l||"R")+'</small>' : "—";
+
+        if(at){
+          levelOk = true; levelDir = dir;
+          var sup = dir === "down";
+          var entry = sup ? at.p + zone*0.25 : at.p - zone*0.25;
+          var sl = sup ? at.p - d.slpts : at.p + d.slpts;
+          var tgt = sup ? (above ? above.p : at.p + d.slpts*2)
+                        : (below ? below.p : at.p - d.slpts*2);
+          var rr = Math.abs(tgt-entry)/Math.abs(entry-sl);
+          plan = {sup:sup, entry:entry, sl:sl, tgt:tgt, rr:rr, at:at};
+
+          lv.className = "verdict " + (sup ? "v-buy" : "v-sell");
+          lact.textContent = sup ? "BUY ZONE" : "SELL ZONE";
+          lsub.textContent = (at.l ? at.l+" @ "+fm(at.p) : fm(at.p)) + " — " +
+            (sup ? "candle close green ke baad long." : "candle close red ke baad short.") +
+            (rr < 1.5 ? "  ⚠ R:R kam — skip." : "");
+        } else {
+          var nd = Math.min(dD===null?1e12:dD, dU===null?1e12:dU);
+          var tw = (dD!==null && dU!==null) ? (dD<dU?"neeche":"upar") : (dD!==null?"neeche":"upar");
+          var t2 = (dD!==null && dU!==null) ? (dD<dU?below:above) : (below||above);
+          lv.className = "verdict v-wait";
+          lact.textContent = "NO TRADE";
+          lsub.textContent = "Beech me hai — " + nd.toFixed(nd<100?1:0) + " point " + tw +
+                             " " + fm(t2.p) + " pe level hai.";
+          levelOk = false;
+        }
+        lkv.style.display = "grid";
+      }
+    }
+
+    if(px === null){
+      lv.className = "verdict v-wait"; lact.textContent = "PRICE DAALO";
+      lsub.textContent = "Price type karo — level paas hai ya nahi, bata dunga.";
+      lkv.style.display = "none";
+    }
+
+    if(plan){
+      $("l-es").innerHTML = fm(plan.entry)+' <small>SL '+fm(plan.sl)+'</small>';
+      $("l-tg").textContent = fm(plan.tgt);
+      $("l-rr").textContent = "1 : " + plan.rr.toFixed(1);
+    } else {
+      $("l-es").textContent = "—"; $("l-tg").textContent = "—"; $("l-rr").textContent = "—";
+    }
+
+    // ---- CONFLUENCE ----
+    var c = d.conf;
+    var rows = [];
+    if(c.rsi !== null){
+      var r = c.rsi, b = 0, sl2 = 0, t = "";
+      if(r < 30){ b = 1; t = "oversold"; }
+      else if(r < 45){ b = -1; sl2 = 1; t = "weak"; }
+      else if(r < 55){ t = "neutral"; }
+      else if(r <= 70){ b = 2; sl2 = -1; t = "bullish"; }
+      else { b = -2; sl2 = 1; t = "overbought"; }
+      rows.push({n:"RSI", v:r+" · "+t, b:b, s:sl2});
+    }
+    if(c.vwap && px !== null){ var va = c.vwap==="up"; rows.push({n:"VWAP", v:(va?"above":"below"), b:(va?2:-2), s:(va?-2:2)}); }
+    if(c.st){ var su2 = c.st==="up"; rows.push({n:"Supertrend", v:(su2?"UP":"DOWN"), b:(su2?2:-2), s:(su2?-2:2)}); }
+    if(c.ema){ var eb = c.ema==="up"?1:(c.ema==="down"?-1:0); rows.push({n:"EMA 9/21", v:(c.ema==="up"?"9>21":(c.ema==="down"?"9<21":"flat")), b:eb, s:-eb}); }
+    if(c.vol){ var vi = c.vol==="hi"; rows.push({n:"Volume", v:(vi?"above":"below"), b:(vi?0.5:-0.5), s:(vi?0.5:-0.5)}); }
+    if(c.ssl && px !== null){ var sa = c.ssl==="up"; rows.push({n:"SSL", v:(sa?"above":"below"), b:(sa?1:-1), s:(sa?-1:1)}); }
+    if(c.bsl && px !== null){ var ba = c.bsl==="up"; rows.push({n:"BSL", v:(ba?"above":"below"), b:(ba?1:-1), s:(ba?-1:1)}); }
+    if(c.div){ var m = {bh:[2,-2,"Bull hid"],br:[2,-2,"Bull reg"],no:[0,0,"None"],sh:[-2,2,"Bear hid"],sr:[-2,2,"Bear reg"]}[c.div];
+      rows.push({n:"Divergence", v:m[2], b:m[0], s:m[1]}); }
+
+    var bs = 0, ss = 0;
+    rows.forEach(function(x){ bs += x.b; ss += x.s; });
+    var max = rows.length * 2;
+    var enough = rows.length >= 4;
+    var need = Math.max(3, Math.round(max * 0.45));
+    var buyYes = enough && bs >= need, sellYes = enough && ss >= need;
+
+    var cv = $("cv"), cact = $("cact"), csub = $("csub");
+    if(!rows.length){
+      cv.className = "verdict v-wait"; cact.textContent = "TAP KARO";
+      csub.textContent = "Chart dekho, jo dikhe tap karo. Kam se kam 4 tap chahiye.";
+    } else if(buyYes && !sellYes){
+      cv.className = "verdict v-buy"; cact.textContent = "BULLISH — YES";
+      csub.textContent = "Confluence " + bs.toFixed(1) + "/" + max + (bs >= max*0.7 ? " · strong" : " · moderate");
+    } else if(sellYes && !buyYes){
+      cv.className = "verdict v-sell"; cact.textContent = "BEARISH — YES";
+      csub.textContent = "Confluence " + ss.toFixed(1) + "/" + max + (ss >= max*0.7 ? " · strong" : " · moderate");
+    } else if(buyYes && sellYes){
+      cv.className = "verdict v-wait"; cact.textContent = "CONFLICT — NO TRADE";
+      csub.textContent = "Bullish aur bearish dono pass — mixed signals.";
+    } else {
+      cv.className = "verdict v-wait"; cact.textContent = "NO TRADE";
+      csub.textContent = !enough ? ("Sirf "+rows.length+" field — kam se kam 4 tap karo.")
+        : ("Score kam (bull "+bs.toFixed(1)+", bear "+ss.toFixed(1)+" / "+max+").");
+    }
+
+    // ---- FINAL ----
+    var fv = $("fv"), fact = $("fact"), fsub = $("fsub");
+    if(!plan && !buyYes && !sellYes){
+      fv.className = "verdict v-wait"; fact.textContent = "WAIT";
+      fsub.textContent = "Na level, na confluence. Aaj is asset pe trade nahi.";
+    } else if(!plan){
+      fv.className = "verdict v-info"; fact.textContent = "WAIT FOR LEVEL";
+      fsub.textContent = (buyYes?"Bullish":"Bearish") + " bias hai, par price level pe nahi. Level aane ka wait karo.";
+    } else if(!(enough)){
+      fv.className = "verdict v-info"; fact.textContent = "LEVEL OK — CONFLUENCE ADHURA";
+      fsub.textContent = "Level pe hai, par 4 indicator tap karo pehle.";
+    } else if((plan.sup && buyYes) || (!plan.sup && sellYes)){
+      fv.className = "verdict " + (plan.sup ? "v-buy" : "v-sell");
+      fact.textContent = (plan.sup ? "BUY" : "SELL") + " — GO";
+      fsub.textContent = "Level + confluence dono pass. Entry " + fm(plan.entry) +
+        ", SL " + fm(plan.sl) + ", target " + fm(plan.tgt) + " (R:R 1:" + plan.rr.toFixed(1) + ")";
+    } else {
+      fv.className = "verdict v-wait"; fact.textContent = "LEVEL OK — CONFLUENCE KHILAF";
+      fsub.textContent = "Level " + (plan.sup?"buy":"sell") + " bol raha hai par indicators ulta. Wait karo.";
+    }
+
+    // ---- SIZING ----
+    calcSize(plan);
+
+    $("l-qty").innerHTML = $("sz-t") ? "" : "";
+  }
+
+  function calcSize(plan){
+    var a = A(), d = D();
+    var risk = d.risk, fx = S.fx;
+    var slPts = d.slpts;
+    var box = $("sizing"), t = $("sz-t"), dd = $("sz-d");
+
+    if(a.lot === 65){
+      // option buying: premium SL = spot SL x delta
+      var premSl = slPts * a.delta;
+      var perLot = premSl * a.lot;
+      var lots = Math.floor(risk / perLot);
+      $("l-qty").innerHTML = lots > 0 ? (lots + " <small>lot</small>") : '<span style="color:#f87171">0</span>';
+      if(lots < 1){
+        box.className = "warn bad";
+        t.textContent = "1 lot budget se bahar — SKIP";
+        dd.innerHTML = "SL " + slPts + " pts → premium SL ~" + premSl.toFixed(1) +
+          " → 1 lot ka risk <b>₹" + Math.round(perLot) + "</b>. Budget ₹" + risk +
+          ". NIFTY me lot 65 fix hai, isliye chhota size possible nahi.";
+      } else {
+        box.className = "warn";
+        t.textContent = lots + " lot allowed — ₹" + Math.round(lots*perLot) + " risk";
+        dd.innerHTML = "SL " + slPts + " pts → premium SL ~" + premSl.toFixed(1) +
+          " → 1 lot = ₹" + Math.round(perLot) + ".";
+      }
+    } else {
+      // crypto / gold: direct qty, fractional allowed
+      var perUnit = slPts;                          // price units
+      var qty = risk / (perUnit * fx);              // risk is in ₹, convert
+      var qtyUsd = risk / perUnit;                  // if risk were USD
+      // interpret risk as ₹, convert to USD
+      var riskUsd = risk / fx;
+      qty = riskUsd / perUnit;
+      qty = Math.max(a.lot, Math.round(qty / a.lot) * a.lot);
+      var actualRiskUsd = qty * perUnit;
+      var actualRiskInr = actualRiskUsd * fx;
+
+      $("l-qty").innerHTML = qty.toFixed(a.lot >= 0.01 ? 2 : 3) + " <small>" + a.unit + "</small>";
+      box.className = "warn";
+      t.textContent = "Qty " + qty.toFixed(a.lot>=0.01?2:3) + " " + a.unit +
+        " — risk ₹" + Math.round(actualRiskInr);
+      dd.innerHTML = "SL " + slPts + " pts × " + qty.toFixed(a.lot>=0.01?2:3) + " " + a.unit +
+        " = $" + actualRiskUsd.toFixed(2) + " ≈ ₹" + Math.round(actualRiskInr) + ".<br>" +
+        "<b>Yahi fayda hai:</b> " + a.name + " me qty chhoti ho sakti hai, isliye ₹" +
+        Math.round(risk) + " budget me risk fit ho jata hai.";
+    }
+  }
+
+  /* ---------- copy for journal ---------- */
+  $("logBtn").addEventListener("click", function(){
+    var a = A(), d = D(), px = d.px;
+    if(px === null){ alert("Pehle price daalo"); return; }
+    var lines = [
+      "ASSET: " + a.name,
+      "PRICE: " + fm(px),
+      "VERDICT: " + $("fact").textContent,
+      "DETAIL: " + $("fsub").textContent,
+      "LEVEL: " + $("lact").textContent + " — " + $("lsub").textContent,
+      "CONFLUENCE: " + $("cact").textContent + " — " + $("csub").textContent,
+      "SIZE: " + $("sz-t").textContent
+    ];
+    var txt = lines.join("\n");
+    $("logOut").textContent = txt;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        $("logOut").textContent = "✔ Copy ho gaya — Journal ke note me paste karo.\n\n" + txt;
+      }).catch(function(){ $("logOut").textContent = "Copy nahi hua — neeche se manually copy karo:\n\n" + txt; });
+    } else {
+      $("logOut").textContent = "Copy karo:\n\n" + txt;
+    }
+  });
+
+  /* ---------- backup ---------- */
+  $("bkBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({app:"multi-asset-desk", version:1,
+      exportedAt:new Date().toISOString(), data:S}, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "multi-asset-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+  });
+  $("rsBtn").addEventListener("click", function(){ $("rsFile").click(); });
+  $("rsFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var o = JSON.parse(fr.result), d = o.data || o;
+        if(!d || !d.data){ alert("Galat file"); return; }
+        if(!confirm("Restore karna hai?")) return;
+        S = d; save(); paint(); alert("Restore ho gaya");
+      }catch(e){ alert("File padh nahi paye"); }
+    };
+    fr.readAsText(f); this.value = "";
+  });
+
+  /* ---------- wiring ---------- */
+  ["px","zone","slpts","risk","fx"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if(id === "risk") D().risk = num(this.value) || A().risk;
+      save(); engine();
+    });
+  });
+
+  $("addlvl").addEventListener("click", function(){
+    var px = num($("px").value) || A().levels[0].p;
+    D().levels.push({p: Math.round(px*100)/100, t:"res", l:""});
+    save(); renderLevels(); engine();
+  });
+
+  load(); paint();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "lock.crypto.desk";
+  function hash(s){
+    var h = 0x811c9dc5;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = (h*0x01000193)>>>0; }
+    var h2 = 0x811c9dc5, t = h.toString(16);
+    for (var j=0;j<t.length;j++){ h2 ^= t.charCodeAt(j); h2 = (h2*0x01000193)>>>0; }
+    return h.toString(16)+h2.toString(16);
+  }
+  var stored = localStorage.getItem(KEY);
+  var screen = document.getElementById("lockScreen");
+  var input  = document.getElementById("lockPin");
+  var err    = document.getElementById("lockErr");
+  var btn    = document.getElementById("lockBtn");
+
+  if(!stored){ screen.classList.add("hide"); return; }          // no pin set yet
+
+  function unlock(){
+    if(hash(input.value) === stored){
+      screen.classList.add("hide");
+      input.value = "";
+    } else {
+      err.textContent = "Galat PIN";
+      input.value = "";
+      input.focus();
+    }
+  }
+  btn.addEventListener("click", unlock);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter") unlock(); });
+  setTimeout(function(){ input.focus(); }, 150);
+
+  // long-press the title to change/reset the PIN
+  var lt = screen.querySelector(".lt"), tmr = null;
+  function startHold(){ tmr = setTimeout(function(){
+    var cur = prompt("Naya PIN daalo (khali chhodo = PIN hatao):");
+    if(cur === null) return;
+    if(cur === ""){ localStorage.removeItem(KEY); alert("PIN hata diya"); }
+    else if(cur.length >= 4){ localStorage.setItem(KEY, hash(cur)); alert("PIN set ho gaya"); }
+    else alert("Kam se kam 4 digit");
+  }, 1400); }
+  function endHold(){ clearTimeout(tmr); }
+  lt.addEventListener("mousedown", startHold);
+  lt.addEventListener("touchstart", startHold);
+  lt.addEventListener("mouseup", endHold);
+  lt.addEventListener("mouseleave", endHold);
+  lt.addEventListener("touchend", endHold);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c4c8d5fbac6d2',t:'MTc5NzI0MTc3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c4c8d5fbac6d2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

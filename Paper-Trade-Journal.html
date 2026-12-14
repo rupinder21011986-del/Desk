@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0e13">
+<title>PAPER TRADE JOURNAL</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:#0b0e13;color:#e5e7eb;padding:10px;font-size:15px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+
+  header{background:linear-gradient(135deg,#161c26,#0f141b);border-radius:13px;padding:13px 16px;border:1px solid #232b38}
+  header h1{font-size:16px;color:#fff;letter-spacing:.4px}
+  header p{font-size:11px;color:#7b8798;margin-top:2px}
+
+  .tabs{display:flex;gap:5px;background:#131921;padding:5px;border-radius:11px;border:1px solid #232b38;overflow-x:auto}
+  .tabs button{flex:1 1 0;min-width:84px;padding:10px 6px;border-radius:8px;border:0;background:transparent;
+       color:#7b8798;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .tabs button.on{background:#22c55e;color:#052012}
+
+  .card{background:#131921;border:1px solid #232b38;border-radius:12px;overflow:hidden;display:none}
+  .card.on{display:block}
+  .card>h2{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#7b8798;padding:10px 14px;
+           background:#161d27;border-bottom:1px solid #232b38;display:flex;justify-content:space-between;
+           align-items:center;font-weight:800}
+  .pad{padding:13px 14px}
+
+  label.f{display:block;font-size:10px;color:#7b8798;text-transform:uppercase;letter-spacing:.6px;
+          margin-bottom:4px;font-weight:800}
+  input,select,textarea{font-family:inherit;background:#0b0e13;border:1px solid #2b3441;border-radius:8px;
+       color:#fff;font-size:15px;padding:9px 8px;width:100%;font-weight:700;text-align:center}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#22c55e}
+  select{font-size:13px;font-weight:700}
+  textarea{text-align:left;font-size:13px;font-weight:600;resize:vertical;min-height:44px}
+
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+  @media(max-width:660px){.g2{grid-template-columns:1fr}}
+
+  .sides{display:flex;gap:9px;margin-bottom:11px}
+  .sides button{flex:1;padding:13px;border-radius:10px;border:2px solid #2b3441;background:#0b0e13;
+       color:#7b8798;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
+  .sides button.buy.on{border-color:#22c55e;background:rgba(34,197,94,.14);color:#4ade80}
+  .sides button.sell.on{border-color:#ef4444;background:rgba(239,68,68,.14);color:#f87171}
+
+  .bigbtn{width:100%;padding:16px;border-radius:11px;border:0;background:#22c55e;color:#052012;
+          font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;letter-spacing:.4px;margin-top:11px}
+  .bigbtn:active{transform:scale(.99)}
+  .bigbtn.red{background:#ef4444;color:#fff}
+  .bigbtn.ghost{background:#1b2330;color:#9ca3af;border:1px solid #2b3441}
+
+  .preview{background:#0b0e13;border:1px solid #232b38;border-radius:10px;padding:11px 13px;margin-top:11px}
+  .preview .row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:#9ca3af}
+  .preview .row b{color:#fff}
+  .preview .row .g{color:#4ade80}.preview .row .r{color:#f87171}
+
+  .open{background:#131921;border:1px solid #232b38;border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .open .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;
+            background:#161d27;border-bottom:1px solid #232b38}
+  .open .nm{font-size:14px;font-weight:900;color:#fff}
+  .open .nm small{display:block;font-size:10px;color:#7b8798;font-weight:700;letter-spacing:.3px;margin-top:1px}
+  .pill{font-size:10px;font-weight:900;padding:4px 9px;border-radius:6px;letter-spacing:.5px}
+  .pill.buy{background:rgba(34,197,94,.18);color:#4ade80}
+  .pill.sell{background:rgba(239,68,68,.18);color:#f87171}
+  .open .bd{padding:11px 13px}
+  .open .lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:10px}
+  .open .lvl .b{background:#0b0e13;border:1px solid #232b38;border-radius:8px;padding:8px 9px}
+  .open .lvl .k{font-size:9px;color:#7b8798;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  .open .lvl .v{font-size:14px;font-weight:900;margin-top:1px;color:#fff}
+  .open .close{display:flex;gap:8px}
+  .open .close input{flex:1}
+  .open .close button{flex:0 0 auto;padding:10px 16px;border-radius:9px;border:0;background:#ef4444;
+       color:#fff;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:#7b8798;background:#161d27;
+     padding:8px 4px;text-align:center;font-weight:800;border-bottom:1px solid #232b38;white-space:nowrap}
+  td{border-bottom:1px solid #1c2431;padding:7px 4px;text-align:center;font-size:12px;color:#c3ccd8;white-space:nowrap}
+  td.nm{text-align:left;padding-left:9px;font-weight:800;color:#fff;font-size:12.5px}
+  td.nm small{display:block;font-size:9px;color:#6b7280;font-weight:700}
+  .pos{color:#4ade80!important;font-weight:900}
+  .neg{color:#f87171!important;font-weight:900}
+  .mono{font-variant-numeric:tabular-nums}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px}
+  .stats .b{background:#0b0e13;border:1px solid #232b38;border-radius:10px;padding:10px 11px}
+  .stats .b .k{font-size:9px;color:#7b8798;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  .stats .b .v{font-size:18px;font-weight:900;margin-top:2px;color:#fff}
+  .stats .b .v small{font-size:10px;color:#7b8798;font-weight:700}
+
+  .curve{background:#0b0e13;border:1px solid #232b38;border-radius:10px;padding:10px;margin-top:11px}
+  .curve svg{width:100%;height:90px;display:block}
+
+  .note{font-size:11px;color:#5f6b7a;line-height:1.5;margin-top:9px}
+  .note b{color:#8b98a8}
+  .empty{text-align:center;padding:26px 14px;color:#5f6b7a;font-size:12.5px;line-height:1.6}
+
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(80px);
+         background:#22c55e;color:#052012;padding:12px 22px;border-radius:10px;font-weight:900;
+         font-size:13.5px;transition:transform .25s;z-index:99;pointer-events:none;opacity:0}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.err{background:#ef4444;color:#fff}
+
+  @media print{body{background:#fff;color:#111}.card{display:block!important;background:#fff;border-color:#ccc}
+    .tabs,button,.sides{display:none}th{background:#eee;color:#333}td{color:#111;border-color:#ddd}}
+
+  /* ===== app lock ===== */
+  #lockScreen{position:fixed;inset:0;z-index:9999;background:#0b0e13;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+  #lockScreen.hide{display:none}
+  #lockScreen .lt{font-size:15px;font-weight:900;color:#fff;letter-spacing:.5px;text-align:center}
+  #lockScreen .ls{font-size:11.5px;color:#5f6b7a;text-align:center;line-height:1.5;max-width:280px}
+  #lockScreen input{width:190px;background:#080c10;border:2px solid #2b3441;border-radius:11px;color:#fff;
+    font-size:26px;font-weight:900;padding:13px;text-align:center;letter-spacing:12px;font-family:inherit}
+  #lockScreen input:focus{outline:none;border-color:#22d3ee}
+  #lockScreen button{padding:13px 30px;border-radius:11px;border:0;background:#22d3ee;color:#032028;
+    font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
+  #lockScreen .err{color:#f87171;font-size:12px;font-weight:800;min-height:16px}
+  #lockScreen .hint{color:#4a5b6d;font-size:10.5px}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+  <div class="lt">PAPER JOURNAL</div>
+  <div class="ls">PIN daalo</div>
+  <input id="lockPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off">
+  <div class="err" id="lockErr"></div>
+  <button id="lockBtn">Unlock</button>
+  <div class="hint">Ye screen lock hai — asli security GitHub login (2FA) se aati hai.</div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <h1>PAPER TRADE JOURNAL</h1>
+    <p>BTC · ETH · GOLD · NIFTY — sab trades ek jagah. Exact values, timestamps, P&L, stats.</p>
+    <div id="storeBar" style="margin-top:8px;font-size:10.5px;color:#5f6b7a;font-weight:700"></div>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-t="punch">Punch</button>
+    <button data-t="open">Open <span id="openN" style="opacity:.75"></span></button>
+    <button data-t="book">Journal</button>
+    <button data-t="stats">Stats</button>
+  </div>
+
+  <!-- ============ PUNCH ============ -->
+  <div class="card on" id="c-punch">
+    <h2>Naya trade punch karo <span id="capitalTag" style="font-weight:700;color:#22c55e;font-size:10px"></span></h2>
+    <div class="pad">
+
+      <div class="g2" style="margin-bottom:10px">
+        <div>
+          <label class="f">Instrument</label>
+          <select id="inst">
+            <optgroup label="Crypto &amp; Gold">
+              <option value="BTCUSD">BTCUSD</option>
+              <option value="ETHUSD">ETHUSD</option>
+              <option value="XAUUSD">GOLD / XAUUSD</option>
+              <option value="XAGUSD">SILVER / XAGUSD</option>
+            </optgroup>
+            <optgroup label="Nifty (paper)">
+              <option value="NIFTY-CE">NIFTY CE</option>
+              <option value="NIFTY-PE">NIFTY PE</option>
+              <option value="NIFTY-FUT">NIFTY Futures</option>
+            </optgroup>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="f">Qty / Lots</label>
+          <input id="qty" type="number" step="0.001" value="0.001" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="sides">
+        <button class="buy on" data-side="BUY">BUY / LONG</button>
+        <button class="sell" data-side="SELL">SELL / SHORT</button>
+      </div>
+
+      <div class="g3">
+        <div><label class="f">Entry price</label><input id="entry" type="number" step="0.05" inputmode="decimal" placeholder="0.00"></div>
+        <div><label class="f">Stop loss</label><input id="sl" type="number" step="0.05" inputmode="decimal" placeholder="0.00"></div>
+        <div><label class="f">Target</label><input id="tgt" type="number" step="0.05" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+
+      <div style="margin-top:9px">
+        <label class="f">Setup / note (optional)</label>
+        <textarea id="note" placeholder="e.g. 25,881 buy reversal se bounce, 3m green close"></textarea>
+      </div>
+
+      <div class="preview" id="preview">
+        <div class="row"><span>Risk (SL tak)</span><b id="pv-risk">—</b></div>
+        <div class="row"><span>Reward (target tak)</span><b id="pv-rew">—</b></div>
+        <div class="row"><span>R : R</span><b id="pv-rr">—</b></div>
+        <div class="row"><span>Capital ka risk</span><b id="pv-pct">—</b></div>
+      </div>
+
+      <button class="bigbtn" id="punchBtn">OPEN TRADE</button>
+      <div class="note" id="pv-warn"></div>
+    </div>
+  </div>
+
+  <!-- ============ OPEN ============ -->
+  <div class="card" id="c-open">
+    <h2>Open positions <span id="openCount" style="font-weight:700;color:#22c55e;font-size:10px"></span></h2>
+    <div class="pad" id="openList"></div>
+  </div>
+
+  <!-- ============ JOURNAL ============ -->
+  <div class="card" id="c-book">
+    <h2>Closed trades <button class="pill buy" id="exportBtn" style="border:0;cursor:pointer">Export CSV</button></h2>
+    <div id="bookWrap"></div>
+    <div class="pad">
+      <div class="g2" style="margin-bottom:9px">
+        <button class="bigbtn ghost" id="backupBtn" style="margin-top:0">Backup (.json)</button>
+        <button class="bigbtn ghost" id="restoreBtn" style="margin-top:0">Restore</button>
+      </div>
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+      <div class="note">
+        <b>Backup = aapka insurance.</b> Browser data clear karne, phone badalne ya file delete karne pe
+        sab chala jayega. Har hafte backup lo aur Drive me daal do.
+      </div>
+      <button class="bigbtn ghost" id="clearAll" style="margin-top:11px">Clear all trades</button>
+    </div>
+  </div>
+
+  <!-- ============ STATS ============ -->
+  <div class="card" id="c-stats">
+    <h2>Performance</h2>
+    <div class="pad">
+      <div class="g2" style="margin-bottom:11px">
+        <div><label class="f">Starting capital ₹</label><input id="cap" type="number" step="1000" value="20000"></div>
+        <div><label class="f">Max risk per trade %</label><input id="pct" type="number" step="0.5" value="2"></div>
+      </div>
+
+      <div class="stats" id="statBox"></div>
+      <div class="curve"><svg id="spark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg></div>
+      <div class="note" id="statsNote"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+(function(){
+  "use strict";
+  var K = "paper.journal.v1";
+  var S = {
+    trades: [],   // closed
+    open: [],     // open
+    cap: 20000,
+    pct: 2
+  };
+
+  function $(i){ return document.getElementById(i); }
+  function num(v){ var x = parseFloat(v); return isNaN(x)?null:x; }
+  function fm(n){ return Math.round(n).toLocaleString("en-IN"); }
+  function fm2(n){ return (Math.round(n*100)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function now(){ return new Date().toISOString(); }
+  function dt(iso){
+    var d = new Date(iso);
+    return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}) + " " +
+           d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false});
+  }
+  function dur(a,b){
+    var m = Math.round((new Date(b)-new Date(a))/60000);
+    if(m < 60) return m+"m";
+    var h = Math.floor(m/60);
+    return h+"h "+(m%60)+"m";
+  }
+  function toast(msg, err){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (err ? " err" : "");
+    setTimeout(function(){ t.className = "toast" + (err?" err":""); }, 1900);
+  }
+  function save(){ try{ localStorage.setItem(K, JSON.stringify(S)); }catch(e){} }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(K)||"null");
+      if(!o) return;
+      if(Array.isArray(o.trades)) S.trades = o.trades;
+      if(Array.isArray(o.open))   S.open   = o.open;
+      if(typeof o.cap === "number") S.cap = o.cap;
+      if(typeof o.pct === "number") S.pct = o.pct;
+    }catch(e){}
+  }
+
+  var side = "BUY";
+  var LOT = {"BTCUSD":0.001,"ETHUSD":0.01,"XAUUSD":0.01,"XAGUSD":0.01,"NIFTY-CE":65,"NIFTY-PE":65,"NIFTY-FUT":65,"OTHER":1};
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on");});
+      document.querySelectorAll(".card").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      $("c-"+b.dataset.t).classList.add("on");
+      if(b.dataset.t==="stats") renderStats();
+    });
+  });
+
+  /* ---------- side toggle ---------- */
+  document.querySelectorAll(".sides button").forEach(function(b){
+    b.addEventListener("click", function(){
+      side = b.dataset.side;
+      document.querySelectorAll(".sides button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      preview();
+    });
+  });
+
+  $("inst").addEventListener("change", function(){
+    var v = this.value;
+    $("qty").value = LOT[v] || 1;
+    preview();
+  });
+
+  /* ---------- preview ---------- */
+  function preview(){
+    var e = num($("entry").value), sl = num($("sl").value), tg = num($("tgt").value);
+    var q = num($("qty").value) || 0;
+    var cap = num($("cap").value) || S.cap;
+    var pct = num($("pct").value) || S.pct;
+
+    var risk = (e!==null && sl!==null) ? Math.abs(e-sl)*q : null;
+    var rew  = (e!==null && tg!==null) ? Math.abs(tg-e)*q : null;
+    var rr   = (risk && rew) ? rew/risk : null;
+
+    $("pv-risk").innerHTML = risk!==null ? "₹"+fm(risk)+' <small style="color:#5f6b7a">('+fm2(Math.abs(e-sl))+" pts)</small>" : "—";
+    $("pv-rew").innerHTML  = rew!==null ? "₹"+fm(rew) : "—";
+    $("pv-rr").innerHTML   = rr!==null ? '<span class="'+(rr>=2?"g":"r")+'">1 : '+rr.toFixed(1)+'</span>' : "—";
+
+    var pctTxt = "—", warn = "";
+    if(risk!==null && cap){
+      var p = risk/cap*100;
+      pctTxt = '<span class="'+(p<=pct?"g":"r")+'">'+p.toFixed(1)+'%</span>';
+      if(p > pct) warn = "⚠ Ye trade capital ka "+p.toFixed(1)+"% risk le raha hai — limit "+pct+"%. Qty kam karo.";
+    }
+    $("pv-pct").innerHTML = pctTxt;
+    $("pv-warn").innerHTML = warn;
+    $("capitalTag").textContent = "capital ₹"+fm(cap)+" · max risk "+pct+"% = ₹"+fm(cap*pct/100);
+  }
+  ["entry","sl","tgt","qty"].forEach(function(id){ $(id).addEventListener("input", preview); });
+  ["cap","pct"].forEach(function(id){ $(id).addEventListener("input", function(){ S.cap=num($("cap").value)||20000; S.pct=num($("pct").value)||2; save(); preview(); renderStats(); }); });
+
+  /* ---------- punch ---------- */
+  $("punchBtn").addEventListener("click", function(){
+    var inst = $("inst").value;
+    var e = num($("entry").value);
+    var q = num($("qty").value);
+
+    if(e===null || e<=0){ toast("Entry price daalo", true); return; }
+    if(!q || q<=0){ toast("Qty daalo", true); return; }
+
+    var t = {
+      id: "T"+Date.now(),
+      inst: inst,
+      side: side,
+      qty: q,
+      entry: e,
+      sl: num($("sl").value),
+      tgt: num($("tgt").value),
+      note: ($("note").value||"").trim(),
+      openedAt: now()
+    };
+    S.open.push(t);
+    save();
+
+    $("entry").value = ""; $("sl").value = ""; $("tgt").value = ""; $("note").value = "";
+    preview();
+    renderOpen(); renderStats();
+
+    toast("Trade opened · "+inst+" "+side); storeBar();
+    setTimeout(function(){
+      document.querySelector('.tabs button[data-t="open"]').click();
+    }, 350);
+  });
+
+  /* ---------- open list ---------- */
+  function renderOpen(){
+    var box = $("openList");
+    $("openN").textContent = S.open.length ? "("+S.open.length+")" : "";
+    $("openCount").textContent = S.open.length ? S.open.length+" position" : "";
+
+    if(!S.open.length){
+      box.innerHTML = '<div class="empty">Koi open position nahi.<br>Punch tab se naya trade kholo.</div>';
+      return;
+    }
+
+    box.innerHTML = S.open.map(function(t,i){
+      return '<div class="open">'+
+        '<div class="hd">'+
+          '<div class="nm">'+t.inst+' <small>'+dt(t.openedAt)+' · qty '+t.qty+'</small></div>'+
+          '<span class="pill '+(t.side==="BUY"?"buy":"sell")+'">'+t.side+'</span>'+
+        '</div>'+
+        '<div class="bd">'+
+          '<div class="lvl">'+
+            '<div class="b"><div class="k">Entry</div><div class="v">'+fm2(t.entry)+'</div></div>'+
+            '<div class="b"><div class="k">SL</div><div class="v">'+(t.sl===null?"—":fm2(t.sl))+'</div></div>'+
+            '<div class="b"><div class="k">Target</div><div class="v">'+(t.tgt===null?"—":fm2(t.tgt))+'</div></div>'+
+            '<div class="b"><div class="k">Live P&L</div><div class="v" id="lp-'+i+'" style="color:#7b8798">—</div></div>'+
+          '</div>'+
+          (t.note ? '<div style="font-size:11.5px;color:#7b8798;margin-bottom:9px">'+t.note.replace(/</g,"&lt;")+'</div>' : '')+
+          '<div class="close">'+
+            '<input type="number" step="0.05" id="ex-'+i+'" placeholder="exit price" inputmode="decimal">'+
+            '<button data-close="'+i+'">CLOSE</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+
+    S.open.forEach(function(t,i){
+      var ex = $("ex-"+i);
+      if(ex){
+        ex.addEventListener("input", function(){
+          var v = num(this.value);
+          var cell = $("lp-"+i);
+          if(v===null){ cell.textContent="—"; cell.style.color="#7b8798"; return; }
+          var p = (v - t.entry) * t.qty * (t.side==="BUY"?1:-1);
+          cell.textContent = (p>=0?"+":"-")+"₹"+fm(Math.abs(p));
+          cell.style.color = p>=0 ? "#4ade80" : "#f87171";
+        });
+      }
+    });
+
+    box.querySelectorAll("[data-close]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i = +b.dataset.close;
+        var ex = num($("ex-"+i).value);
+        if(ex===null){ toast("Exit price daalo", true); return; }
+        var t = S.open[i];
+        t.exit = ex;
+        t.closedAt = now();
+        t.pl = (t.exit - t.entry) * t.qty * (t.side==="BUY"?1:-1);
+        t.r = (t.sl!==null && t.entry!==t.sl)
+              ? ((t.exit - t.entry) * (t.side==="BUY"?1:-1)) / Math.abs(t.entry - t.sl)
+              : null;
+        S.trades.push(t);
+        S.open.splice(i,1);
+        save();
+        renderOpen(); renderBook(); renderStats();
+        toast("Closed · "+(t.pl>=0?"+":"-")+"₹"+fm(Math.abs(t.pl))); storeBar();
+      });
+    });
+  }
+
+  /* ---------- journal ---------- */
+  function renderBook(){
+    var w = $("bookWrap");
+    if(!S.trades.length){
+      w.innerHTML = '<div class="empty">Abhi koi closed trade nahi.<br>Paper trade karo — sab yahan record hoga.</div>';
+      return;
+    }
+    var rows = S.trades.slice().reverse().map(function(t){
+      var cls = t.pl>=0?"pos":"neg";
+      var rTxt = t.r===null ? "—" : (t.r>=0?"+":"")+t.r.toFixed(2)+"R";
+      return '<tr>'+
+        '<td class="nm">'+t.inst+'<small>'+dt(t.openedAt)+'</small></td>'+
+        '<td><span class="pill '+(t.side==="BUY"?"buy":"sell")+'">'+(t.side==="BUY"?"B":"S")+'</span></td>'+
+        '<td class="mono">'+fm2(t.entry)+'</td>'+
+        '<td class="mono">'+fm2(t.exit)+'</td>'+
+        '<td class="mono">'+(t.qty % 1 === 0 ? t.qty : t.qty.toFixed(3))+'</td>'+
+        '<td class="mono '+cls+'">'+(t.pl>=0?"+":"-")+'₹'+fm(Math.abs(t.pl))+'</td>'+
+        '<td class="mono '+cls+'">'+rTxt+'</td>'+
+        '<td style="color:#7b8798">'+dur(t.openedAt,t.closedAt)+'</td>'+
+      '</tr>';
+    }).join("");
+
+    w.innerHTML = '<div style="overflow-x:auto"><table>'+
+      '<thead><tr><th style="text-align:left;padding-left:9px">Trade</th><th>Side</th><th>Entry</th>'+
+      '<th>Exit</th><th>Qty</th><th>P&amp;L</th><th>R</th><th>Time</th></tr></thead>'+
+      '<tbody>'+rows+'</tbody></table></div>';
+  }
+
+  $("exportBtn").addEventListener("click", function(){
+    if(!S.trades.length){ toast("Koi trade nahi", true); return; }
+    var head = ["id","instrument","side","qty","entry","sl","target","exit","pnl","r_multiple","openedAt","closedAt","note"];
+    var lines = [head.join(",")];
+    S.trades.forEach(function(t){
+      lines.push([t.id,t.inst,t.side,t.qty,t.entry,
+        (t.sl===null?"":t.sl),(t.tgt===null?"":t.tgt),t.exit,
+        (Math.round(t.pl*100)/100),(t.r===null?"":Math.round(t.r*100)/100),
+        t.openedAt,t.closedAt,'"'+String(t.note||"").replace(/"/g,'""')+'"'].join(","));
+    });
+    var blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "paper-trades-"+new Date().toISOString().slice(0,10)+".csv";
+    a.click();
+    toast("CSV download ho gaya");
+  });
+
+  /* ---------- backup / restore ---------- */
+  $("backupBtn").addEventListener("click", function(){
+    var payload = {
+      app: "paper-trade-journal",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: S
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "paper-journal-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+    toast("Backup download ho gaya");
+  });
+
+  $("restoreBtn").addEventListener("click", function(){ $("restoreFile").click(); });
+
+  $("restoreFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var o = JSON.parse(fr.result);
+        var d = (o && o.data) ? o.data : o;
+        if(!d || (!d.trades && !d.open)){ toast("Galat file", true); return; }
+        if(!confirm("Backup se restore karna hai? Abhi ka data replace ho jayega.")) return;
+        S.trades = Array.isArray(d.trades) ? d.trades : [];
+        S.open   = Array.isArray(d.open) ? d.open : [];
+        if(typeof d.cap === "number") S.cap = d.cap;
+        if(typeof d.pct === "number") S.pct = d.pct;
+        save();
+        $("cap").value = S.cap; $("pct").value = S.pct;
+        renderOpen(); renderBook(); renderStats(); storeBar();
+        toast("Restore ho gaya · "+S.trades.length+" trades");
+      }catch(e){ toast("File padh nahi paye", true); }
+    };
+    fr.readAsText(f);
+    this.value = "";
+  });
+
+  function storeBar(){
+    var el = $("storeBar");
+    if(!el) return;
+    var t = S.trades.length, o = S.open.length;
+    var last = localStorage.getItem(K) ? "saved on this device" : "not saved yet";
+    el.innerHTML = "📱 offline · "+t+" closed · "+o+" open · "+last;
+  }
+
+  $("clearAll").addEventListener("click", function(){
+    if(confirm("Saare closed trades delete karna hai? Ye wapas nahi aayenge.")){
+      S.trades = []; save(); renderBook(); renderStats(); toast("Cleared"); storeBar();
+    }
+  });
+
+  /* ---------- stats ---------- */
+  function renderStats(){
+    var cap = num($("cap").value) || S.cap;
+    S.cap = cap;
+
+    var n = S.trades.length;
+    var wins = S.trades.filter(function(t){ return t.pl>0; });
+    var losses = S.trades.filter(function(t){ return t.pl<0; });
+    var net = S.trades.reduce(function(a,t){ return a+t.pl; }, 0);
+    var grossW = wins.reduce(function(a,t){ return a+t.pl; }, 0);
+    var grossL = Math.abs(losses.reduce(function(a,t){ return a+t.pl; }, 0));
+    var winRate = n ? wins.length/n*100 : 0;
+    var avgW = wins.length ? grossW/wins.length : 0;
+    var avgL = losses.length ? grossL/losses.length : 0;
+    var pf = grossL ? grossW/grossL : (grossW?Infinity:0);
+    var rs = S.trades.filter(function(t){ return t.r!==null; }).map(function(t){ return t.r; });
+    var avgR = rs.length ? rs.reduce(function(a,b){return a+b;},0)/rs.length : 0;
+    var expct = n ? net/n : 0;
+
+    // max drawdown on equity curve
+    var eq = [], cur = 0, peak = 0, dd = 0;
+    S.trades.forEach(function(t){ cur += t.pl; eq.push(cur); if(cur>peak) peak=cur; if(peak-cur>dd) dd=peak-cur; });
+
+    var stat = [
+      ["Net P&L", (net>=0?"+":"-")+"₹"+fm(Math.abs(net)), net>=0?"#4ade80":"#f87171"],
+      ["Trades", n, "#fff"],
+      ["Win rate", n?winRate.toFixed(0)+"<small>%</small>":"—", winRate>=50?"#4ade80":"#fbbf24"],
+      ["Avg win", avgW?"₹"+fm(avgW):"—", "#4ade80"],
+      ["Avg loss", avgL?"₹"+fm(avgL):"—", "#f87171"],
+      ["Profit factor", pf===Infinity?"∞":(pf?pf.toFixed(2):"—"), pf>=1.5?"#4ade80":"#f87171"],
+      ["Avg R", rs.length?(avgR>=0?"+":"")+avgR.toFixed(2)+"R":"—", avgR>=0?"#4ade80":"#f87171"],
+      ["Expectancy/trade", expct?"₹"+fm(expct):"—", expct>=0?"#4ade80":"#f87171"],
+      ["Max drawdown", dd?"₹"+fm(dd):"—", "#f87171"],
+      ["Return on capital", cap?((net/cap)*100).toFixed(1)+"<small>%</small>":"—", net>=0?"#4ade80":"#f87171"]
+    ];
+    $("statBox").innerHTML = stat.map(function(s){
+      return '<div class="b"><div class="k">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';
+    }).join("");
+
+    // sparkline
+    var svg = $("spark");
+    if(eq.length < 2){
+      svg.innerHTML = '<text x="150" y="48" text-anchor="middle" fill="#3d4653" font-size="9" font-family="sans-serif">equity curve — 2+ trades chahiye</text>';
+    } else {
+      var min = Math.min(0, Math.min.apply(null, eq));
+      var max = Math.max(0, Math.max.apply(null, eq));
+      var rng = (max-min)||1;
+      var pts = eq.map(function(v,i){
+        var x = (i/(eq.length-1))*296 + 2;
+        var y = 86 - ((v-min)/rng)*80;
+        return x.toFixed(1)+","+y.toFixed(1);
+      });
+      var zeroY = 86 - ((0-min)/rng)*80;
+      var col = net>=0 ? "#22c55e" : "#ef4444";
+      svg.innerHTML =
+        '<line x1="0" y1="'+zeroY.toFixed(1)+'" x2="300" y2="'+zeroY.toFixed(1)+'" stroke="#2b3441" stroke-width="0.7" stroke-dasharray="3,3"/>' +
+        '<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+
+    var noteTxt = "";
+    if(n === 0) noteTxt = "Paper trade shuru karo — 10 trade ke baad asli picture dikhegi.";
+    else if(n < 10) noteTxt = n+" trade ho gaye. 10 trade ke baad stats bharosemand hote hain. Abhi tak: "+(net>=0?"profit":"loss")+".";
+    else if(winRate>=50 && pf>=1.5) noteTxt = "✅ Win rate "+winRate.toFixed(0)+"% + profit factor "+pf.toFixed(2)+" — setup kaam kar raha hai. Aise hi chalate raho.";
+    else if(winRate<45) noteTxt = "⚠ Win rate "+winRate.toFixed(0)+"% — setup me kami hai. Entry rules tighter karo (level pe hi entry).";
+    else noteTxt = "Profit factor "+pf.toFixed(2)+" — thoda improve chahiye. Average loss kam karo (SL chhota nahi, qty chhoti).";
+    $("statsNote").innerHTML = noteTxt;
+
+    $("capitalTag").textContent = "capital ₹"+fm(cap)+" · max risk "+S.pct+"% = ₹"+fm(cap*S.pct/100);
+  }
+
+  /* ---------- init ---------- */
+  load();
+  $("cap").value = S.cap;
+  $("pct").value = S.pct;
+  $("qty").value = LOT[$("inst").value];
+
+  renderOpen(); renderBook(); renderStats(); preview(); storeBar();
+  $("cap").addEventListener("input", preview);
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "lock.journal";
+  function hash(s){
+    var h = 0x811c9dc5;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = (h*0x01000193)>>>0; }
+    var h2 = 0x811c9dc5, t = h.toString(16);
+    for (var j=0;j<t.length;j++){ h2 ^= t.charCodeAt(j); h2 = (h2*0x01000193)>>>0; }
+    return h.toString(16)+h2.toString(16);
+  }
+  var stored = localStorage.getItem(KEY);
+  var screen = document.getElementById("lockScreen");
+  var input  = document.getElementById("lockPin");
+  var err    = document.getElementById("lockErr");
+  var btn    = document.getElementById("lockBtn");
+
+  if(!stored){ screen.classList.add("hide"); return; }          // no pin set yet
+
+  function unlock(){
+    if(hash(input.value) === stored){
+      screen.classList.add("hide");
+      input.value = "";
+    } else {
+      err.textContent = "Galat PIN";
+      input.value = "";
+      input.focus();
+    }
+  }
+  btn.addEventListener("click", unlock);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter") unlock(); });
+  setTimeout(function(){ input.focus(); }, 150);
+
+  // long-press the title to change/reset the PIN
+  var lt = screen.querySelector(".lt"), tmr = null;
+  function startHold(){ tmr = setTimeout(function(){
+    var cur = prompt("Naya PIN daalo (khali chhodo = PIN hatao):");
+    if(cur === null) return;
+    if(cur === ""){ localStorage.removeItem(KEY); alert("PIN hata diya"); }
+    else if(cur.length >= 4){ localStorage.setItem(KEY, hash(cur)); alert("PIN set ho gaya"); }
+    else alert("Kam se kam 4 digit");
+  }, 1400); }
+  function endHold(){ clearTimeout(tmr); }
+  lt.addEventListener("mousedown", startHold);
+  lt.addEventListener("touchstart", startHold);
+  lt.addEventListener("mouseup", endHold);
+  lt.addEventListener("mouseleave", endHold);
+  lt.addEventListener("touchend", endHold);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c4de52acdc6d2',t:'MTc5NzI0MTgyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c4de52acdc6d2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
