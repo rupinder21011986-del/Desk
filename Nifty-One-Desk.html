@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<title>NIFTY ONE DESK</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:#0f1115;color:#e5e7eb;padding:10px;font-size:15px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:11px}
+
+  header{background:linear-gradient(135deg,#1f2937,#161a22);border-radius:14px;padding:14px 18px;border:1px solid #2b3442}
+  header h1{font-size:17px;color:#fff;letter-spacing:.4px}
+  header p{font-size:11.5px;color:#9ca3af;margin-top:3px}
+
+  .tabs{display:flex;gap:6px;background:#171a21;padding:6px;border-radius:12px;border:1px solid #262b36;overflow-x:auto}
+  .tabs button{flex:1 1 0;min-width:92px;padding:11px 8px;border-radius:9px;border:0;background:transparent;
+       color:#9ca3af;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .tabs button.on{background:#f59e0b;color:#1a1205}
+
+  .card{background:#171a21;border:1px solid #262b36;border-radius:13px;overflow:hidden;display:none}
+  .card.on{display:block}
+  .card>h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;padding:11px 15px;
+           background:#1b1f27;border-bottom:1px solid #262b36;display:flex;justify-content:space-between;
+           align-items:center;font-weight:800}
+  .pad{padding:13px 15px}
+  .note{font-size:11.5px;color:#6b7280;line-height:1.5;margin-top:9px}
+  .note b{color:#9ca3af}
+
+  label.f{display:block;font-size:10.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;font-weight:700}
+  input,select{font-family:inherit;background:#0b0d11;border:1px solid #303643;border-radius:8px;color:#fff;
+       font-size:15px;padding:9px 8px;width:100%;font-weight:700;text-align:center}
+  input:focus,select:focus{outline:none;border-color:#f59e0b}
+  select{font-size:13px;font-weight:600}
+
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+
+  /* FII table */
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#9ca3af;background:#1b1f27;
+     padding:8px 5px;text-align:center;font-weight:800;border-bottom:1px solid #262b36}
+  td{border-bottom:1px solid #232833;padding:4px;text-align:center}
+  td.nm{font-size:12.5px;font-weight:800;color:#e5e7eb;text-align:left;padding-left:10px}
+  td.nm small{display:block;font-size:9.5px;color:#6b7280;font-weight:600;letter-spacing:.3px}
+  td input{font-size:14px;padding:8px 4px}
+  .tint-fii td.nm{border-left:3px solid #6366f1}
+  .tint-cli td.nm{border-left:3px solid #eab308}
+  .tint-pro td.nm{border-left:3px solid #06b6d4}
+  .tint-dii td.nm{border-left:3px solid #ec4899}
+
+  /* verdict bits */
+  .verdict{border-radius:12px;padding:13px 15px;border:2px solid #262b36;background:#0b0d11}
+  .verdict .act{font-size:23px;font-weight:900;line-height:1.1;letter-spacing:.3px}
+  .verdict .sub{font-size:12.5px;color:#9ca3af;margin-top:5px;line-height:1.45}
+  .v-buy{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.09)}.v-buy .act{color:#4ade80}
+  .v-sell{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.09)}.v-sell .act{color:#f87171}
+  .v-wait{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08)}.v-wait .act{color:#fbbf24}
+
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+  .kv .b{background:#0b0d11;border:1px solid #303643;border-radius:9px;padding:9px 10px}
+  .kv .b .k{font-size:9.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .kv .b .v{font-size:17px;font-weight:900;margin-top:2px;color:#fff}
+  .kv .b .v small{font-size:10px;color:#9ca3af;font-weight:600}
+
+  .scorebox{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+  .scorebox .b{flex:1 1 100px;border-radius:11px;padding:11px 12px;border:2px solid #262b36;background:#0b0d11}
+  .scorebox .b .k{font-size:9.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .scorebox .b .v{font-size:22px;font-weight:900;margin-top:2px}
+  .bg{color:#4ade80;border-color:rgba(34,197,94,.45)!important}
+  .br{color:#f87171;border-color:rgba(239,68,68,.45)!important}
+  .ba{color:#fbbf24;border-color:rgba(245,158,11,.45)!important}
+
+  .reads{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+  .reads .r{display:flex;gap:9px;font-size:12px;line-height:1.4;padding:8px 10px;background:#0b0d11;
+            border-radius:8px;border:1px solid #262b36}
+  .reads .r b{color:#9ca3af;font-weight:800;min-width:104px;flex-shrink:0;font-size:11px}
+
+  .lock{margin-top:10px;padding:11px;border-radius:9px;text-align:center;font-weight:900;font-size:13.5px;
+        background:#1b1f27;color:#9ca3af;border:1px solid #303643}
+  .lock.on{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.45)}
+
+  button.act{font-family:inherit;font-size:13px;font-weight:800;border-radius:9px;border:1px solid #3b4353;
+       background:#232833;color:#e5e7eb;padding:10px 14px;cursor:pointer}
+  button.act.primary{background:#f59e0b;border-color:#f59e0b;color:#1a1205}
+  button.act.sm{padding:7px 11px;font-size:12px}
+  .x{background:transparent;border:0;color:#6b7280;font-size:18px;padding:6px;cursor:pointer}
+  .x:active{color:#f87171}
+
+  .dist{font-size:11.5px;color:#9ca3af;font-weight:800}
+  .dist.now{color:#fff;background:rgba(245,158,11,.22);border-radius:5px;padding:3px 0}
+  .dist.near{color:#fbbf24}
+  .pos{color:#4ade80!important}.neg{color:#f87171!important}
+
+  .warn{background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.45);border-radius:12px;padding:12px 14px}
+  .warn .t{font-size:14px;font-weight:900;color:#f87171}
+  .warn .d{font-size:12px;color:#d1d5db;margin-top:5px;line-height:1.5}
+
+  .qrow{display:flex;gap:9px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+  .qk{font-size:11px;color:#9ca3af;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+      min-width:110px;flex-shrink:0}
+  .qs{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+  .qs b{font-size:12px;font-weight:800;padding:8px 11px;border-radius:8px;border:1px solid #2b3441;
+        background:#0b0e13;color:#7b8798;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .qs b.on.buy{background:rgba(34,197,94,.18);border-color:#22c55e;color:#4ade80}
+  .qs b.on.sell{background:rgba(239,68,68,.18);border-color:#ef4444;color:#f87171}
+  .qs b.on.neu{background:rgba(107,114,128,.22);border-color:#6b7280;color:#d1d5db}
+  @media(max-width:600px){.qk{min-width:100%;font-size:10px}}
+
+  @media print{body{background:#fff;color:#111}.card{display:block!important;border-color:#ccc;background:#fff}
+    .tabs,button{display:none}th{background:#eee;color:#333}input,select{background:#fff;color:#111}}
+
+  /* ===== app lock ===== */
+  #lockScreen{position:fixed;inset:0;z-index:9999;background:#0b0e13;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+  #lockScreen.hide{display:none}
+  #lockScreen .lt{font-size:15px;font-weight:900;color:#fff;letter-spacing:.5px;text-align:center}
+  #lockScreen .ls{font-size:11.5px;color:#5f6b7a;text-align:center;line-height:1.5;max-width:280px}
+  #lockScreen input{width:190px;background:#080c10;border:2px solid #2b3441;border-radius:11px;color:#fff;
+    font-size:26px;font-weight:900;padding:13px;text-align:center;letter-spacing:12px;font-family:inherit}
+  #lockScreen input:focus{outline:none;border-color:#22d3ee}
+  #lockScreen button{padding:13px 30px;border-radius:11px;border:0;background:#22d3ee;color:#032028;
+    font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
+  #lockScreen .err{color:#f87171;font-size:12px;font-weight:800;min-height:16px}
+  #lockScreen .hint{color:#4a5b6d;font-size:10.5px}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+  <div class="lt">NIFTY DESK</div>
+  <div class="ls">PIN daalo</div>
+  <input id="lockPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off">
+  <div class="err" id="lockErr"></div>
+  <button id="lockBtn">Unlock</button>
+  <div class="hint">Ye screen lock hai — asli security GitHub login (2FA) se aati hai.</div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <h1>NIFTY ONE DESK</h1>
+    <p>FII bias + gap + levels + risk + trade log — sab ek jagah. Data aapke device me save.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-t="fii">FII Data</button>
+    <button data-t="gap">Gap</button>
+    <button data-t="lvl">Levels</button>
+    <button data-t="trade">Trades</button>
+    <button data-t="conf">Confluence</button>
+    <button data-t="risk">Risk Guard</button>
+  </div>
+
+  <!-- ===================== FII ===================== -->
+  <div class="card on" id="c-fii">
+    <h2>FII Positioning <span id="fstamp" style="font-weight:600;color:#6b7280;font-size:10px"></span></h2>
+    <div class="pad">
+      <div class="grid2" style="margin-bottom:11px">
+        <div><label class="f">Report date</label><input id="fdate" type="text" placeholder="14-Dec-2026" style="font-size:13px"></div>
+        <div><label class="f">Flow focus % (0–100)</label><input id="focus" type="number" value="60" step="5" min="0" max="100"></div>
+      </div>
+
+      <table>
+        <thead><tr><th style="width:36%">Participant</th><th style="width:32%">L/S %</th><th style="width:32%">Net Chg</th></tr></thead>
+        <tbody id="fbody"></tbody>
+      </table>
+
+      <div class="scorebox" style="margin-top:12px">
+        <div class="b" id="sb-score"><div class="k">Score</div><div class="v" id="f-score">—</div></div>
+        <div class="b" id="sb-bias"><div class="k">Bias</div><div class="v" id="f-bias" style="font-size:15px">—</div></div>
+        <div class="b" id="sb-conv"><div class="k">Conviction</div><div class="v" id="f-conv">—</div></div>
+      </div>
+
+      <div class="reads" id="freads"></div>
+      <div class="note">Sensibull / NSE se: <b>L/S RATIO</b> column → yahan L/S %, <b>NET POS CHG</b> column → Net Chg. <b>% sign mat lagao.</b></div>
+
+      <div class="grid2" style="margin-top:10px">
+        <button class="act" id="bkBtn">Backup (.json)</button>
+        <button class="act" id="rsBtn">Restore</button>
+      </div>
+      <input type="file" id="rsFile" accept=".json,application/json" style="display:none">
+      <div class="note">Backup me FII numbers + levels + trades sab aata hai. Har hafte lo.</div>
+    </div>
+  </div>
+
+  <!-- ===================== GAP ===================== -->
+  <div class="card" id="c-gap">
+    <h2>Aaj ka Playbook</h2>
+    <div class="pad">
+      <div class="grid2">
+        <div><label class="f">Gap %</label><input id="gap" type="number" step="0.01" placeholder="0.26"></div>
+        <div><label class="f">Gap state</label><input id="gapstate" type="text" readonly value="—" style="font-size:13px"></div>
+      </div>
+
+      <div class="verdict v-wait" id="gapv" style="margin-top:12px">
+        <div class="act" id="gap-act">GAP DAALO</div>
+        <div class="sub" id="gap-sub">Gap % daalo — aaj ka action mil jayega.</div>
+      </div>
+
+      <div class="note"><b>Gap % =</b> (aaj ka open − kal ka close) ÷ kal ka close × 100. &nbsp; ±0.3 se zyada = gap, warna flat.</div>
+
+      <table style="margin-top:14px">
+        <thead><tr><th>Score band</th><th>Gap-up</th><th>Flat</th><th>Gap-down</th></tr></thead>
+        <tbody id="gmatrix"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== LEVELS ===================== -->
+  <div class="card" id="c-lvl">
+    <h2>Price &amp; Levels <button class="act sm primary" id="addlvl">+ Level</button></h2>
+    <div class="pad">
+      <div class="grid3" style="margin-bottom:11px">
+        <div><label class="f">Current price</label><input id="ltp" type="number" step="0.05" placeholder="25881" style="font-size:22px"></div>
+        <div><label class="f">Risk ₹ / trade</label><input id="riskbudget" type="number" step="100" value="400"></div>
+        <div><label class="f">Capital ₹</label><input id="capital" type="number" step="1000" value="20000"></div>
+      </div>
+
+      <div class="verdict v-wait" id="lv">
+        <div class="act" id="lact">PRICE DAALO</div>
+        <div class="sub" id="lsub">Price type karo — level paas hai ya nahi, bata dunga.</div>
+        <div class="kv" id="lkv" style="display:none">
+          <div class="b"><div class="k">Support</div><div class="v" id="l-ns">—</div></div>
+          <div class="b"><div class="k">Resistance</div><div class="v" id="l-nr">—</div></div>
+          <div class="b"><div class="k">SL / Target</div><div class="v" id="l-slt" style="font-size:14px">—</div></div>
+          <div class="b"><div class="k">R:R</div><div class="v" id="l-rr">—</div></div>
+          <div class="b"><div class="k">Max qty</div><div class="v" id="l-qty">—</div></div>
+        </div>
+      </div>
+
+      <table style="margin-top:13px">
+        <thead><tr><th style="width:26%">Price</th><th style="width:28%">Type</th><th style="width:30%">Label</th><th style="width:10%">Dist</th><th style="width:6%"></th></tr></thead>
+        <tbody id="lbody"></tbody>
+      </table>
+      <div class="note">Signal typed Support/Resistance ke hisaab se. Zone = level se <b>8 point</b>; beech mein <b>NO TRADE</b>. Qty 2% capital cap se, 50-point assumed SL par.</div>
+    </div>
+  </div>
+
+  <!-- ===================== TRADES ===================== -->
+  <div class="card" id="c-trade">
+    <h2>Aaj ke Trades <button class="act sm primary" id="addtrade">+ Trade</button></h2>
+    <table style="margin-top:2px">
+      <thead><tr><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="pad">
+      <div class="kv">
+        <div class="b"><div class="k">Net P&amp;L</div><div class="v" id="netpl">₹0</div></div>
+        <div class="b"><div class="k">Trades</div><div class="v" id="tcount">0</div></div>
+        <div class="b"><div class="k">W / L</div><div class="v" id="wl">0 / 0</div></div>
+      </div>
+      <div class="lock" id="tlock">Din khula hai — max 2 trade</div>
+      <button class="act" id="cleartrades" style="width:100%;margin-top:9px">Clear log</button>
+    </div>
+  </div>
+
+  <!-- ===================== RISK ===================== -->
+  <div class="card" id="c-risk">
+    <h2>Risk Guard — pehle ye padho</h2>
+    <div class="pad">
+      <div class="grid2">
+        <div><label class="f">Total capital ₹</label><input id="cap2" type="number" step="1000" value="20000"></div>
+        <div><label class="f">Max risk per trade %</label><input id="pct" type="number" step="0.5" value="2"></div>
+      </div>
+
+      <div class="verdict" id="riskv" style="margin-top:12px">
+        <div class="act" id="ract">—</div>
+        <div class="sub" id="rsub"></div>
+      </div>
+
+      <table style="margin-top:13px">
+        <thead><tr><th>Cheez</th><th>Number</th></tr></thead>
+        <tbody id="rtab"></tbody>
+      </table>
+
+      <div class="warn" style="margin-top:13px">
+        <div class="t">Nifty lot = 65. Ye ganit badla nahi ja sakta.</div>
+        <div class="d">
+          1 lot ATM option ≈ ₹100 × 65 = <b>₹6,500</b>. Proper SL (50 spot pts) = <b>₹1,625 loss</b>.<br><br>
+          Agar capital ₹20,000 hai to ye <b>8% ek trade me</b> — rule 1–2% hai. Matlab <b>risk-manage karke
+          Nifty option buying possible hi nahi</b>, chahe strategy koi bhi ho.<br><br>
+          <b>Raasta:</b> paper trade karo, capital badhao (₹1L pe ye 1.6% ho jata hai), phir wapas.
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:12px">
+        <b>Paper trade kaise:</b> Trades tab me entry/exit premium daalo — P&L real jaisa calculate hoga.
+        Bas paisa nahi lagega. 10 paper trade me 60%+ accuracy aa jaye to real pe wapas.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================== CONFLUENCE ===================== -->
+  <div class="card" id="c-conf">
+    <h2>Confluence &rarr; BUY / SELL YES-NO <span style="font-weight:700;color:#22c55e;font-size:10px">sirf tap karo</span></h2>
+    <div class="pad">
+
+      <div id="confLtp" style="background:#0b0e13;border:1px solid #232b38;border-radius:9px;padding:9px 12px;
+           margin-bottom:11px;font-size:12.5px;color:#9ca3af">
+        Price <b id="confLtpV" style="color:#fff">—</b> <span style="font-size:11px">(Levels tab se aata hai)</span>
+      </div>
+
+      <div class="qrow"><div class="qk">RSI (14)</div><div class="qs" data-set="rsi">
+        <b data-v="25">&lt;30</b><b data-v="38">30–45</b><b data-v="50">45–55</b><b data-v="62">55–70</b><b data-v="75">70+</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">Price vs VWAP</div><div class="qs" data-set="vwap">
+        <b data-v="up">Above</b><b data-v="down">Below</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">Supertrend</div><div class="qs" data-set="st">
+        <b data-v="up">UP</b><b data-v="down">DOWN</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">EMA 9 / 21</div><div class="qs" data-set="ema">
+        <b data-v="up">9 &gt; 21</b><b data-v="down">9 &lt; 21</b><b data-v="flat">Flat</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">Volume</div><div class="qs" data-set="vol">
+        <b data-v="hi">Above avg</b><b data-v="lo">Below avg</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">Price vs SSL</div><div class="qs" data-set="ssl">
+        <b data-v="up">Above</b><b data-v="down">Below</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">Price vs BSL</div><div class="qs" data-set="bsl">
+        <b data-v="up">Above</b><b data-v="down">Below</b>
+      </div></div>
+
+      <div class="qrow"><div class="qk">RSI divergence</div><div class="qs" data-set="div">
+        <b data-v="bh">Bull hidden</b><b data-v="br">Bull reg</b><b data-v="no">None</b>
+        <b data-v="sh">Bear hidden</b><b data-v="sr">Bear reg</b>
+      </div></div>
+
+      <div class="verdict v-wait" id="cv" style="margin-top:12px">
+        <div class="act" id="cact">TAP KARO</div>
+        <div class="sub" id="csub">Upar buttons tap karo — jitne aate hain utne. YES/NO milega.</div>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead><tr><th style="width:46%">Condition</th><th style="width:26%">Value</th><th style="width:14%">BUY</th><th style="width:14%">SELL</th></tr></thead>
+        <tbody id="crows"></tbody>
+      </table>
+
+      <div class="note">
+        TradingView / Dhan chart kholo, ye 6 cheezein dekho, tap karo. <b>10 second</b>.
+        Jo nahi dikhe use chhod do — score sirf bhare hue items se banta hai.
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var K = "nifty.one.desk.v1", LOT = 65, ZONE = 8, MAXT = 2;
+
+  var FII_ROWS = [
+    {id:"fii_if", p:"FII",    s:"Index Futures", w: 3.00, ls:null, ch:null},
+    {id:"fii_ce", p:"FII",    s:"Call Options",  w: 1.50, ls:null, ch:null},
+    {id:"fii_pe", p:"FII",    s:"Put Options",   w: 1.50, ls:null, ch:null},
+    {id:"cli_if", p:"Client", s:"Index Futures", w:-1.50, ls:null, ch:null},
+    {id:"pro_if", p:"Pro",    s:"Index Futures", w: 0.75, ls:null, ch:null},
+    {id:"dii_if", p:"DII",    s:"Index Futures", w: 1.00, ls:null, ch:null}
+  ];
+
+  var DEF_LEVELS = [
+    {p:25863,t:"sup",l:"Buy Reversal"},
+    {p:25803,t:"piv",l:"ATR Trail"},
+    {p:25780,t:"sup",l:"Break Down"},
+    {p:25921,t:"res",l:"PDC"},
+    {p:25943,t:"res",l:"TC"},
+    {p:25957,t:"piv",l:"Pivot"},
+    {p:25971,t:"res",l:"BC"},
+    {p:26000,t:"res",l:"Round"}
+  ];
+
+  var S = {
+    rows: FII_ROWS.map(function(r){ return {id:r.id,p:r.p,s:r.s,w:r.w,ls:null,ch:null}; }),
+    fdate:"", focus:60, gap:null,
+    levels: DEF_LEVELS.slice(), trades: [],
+    ltp:null, risk:400, capital:20000, pct:2,
+    conf:{ltp:null, vwap:null, rsi:null, st:"", ema:"", vol:"", ssl:null, bsl:null, div:""}
+  };
+
+  function $(i){ return document.getElementById(i); }
+  function num(v){ var x = parseFloat(v); return isNaN(x)?null:x; }
+  function fm(n){ return Math.round(n).toLocaleString("en-IN"); }
+  function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+
+  function save(){ try{ localStorage.setItem(K, JSON.stringify(S)); }catch(e){} }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(K)||"null");
+      if(!o) return;
+      // Migrate the old seeded Buy Reversal level to the corrected 25,863 value.
+      if(Array.isArray(o.levels)) o.levels.forEach(function(lv){
+        if(lv && lv.l === "Buy Reversal" && Number(lv.p) === 25881) lv.p = 25863;
+      });
+      ["fdate","focus","gap","levels","trades","ltp","risk","capital","pct","conf"].forEach(function(k){
+        if(o[k] !== undefined && o[k] !== null) S[k] = o[k];
+      });
+      if(Array.isArray(o.rows)) o.rows.forEach(function(r){
+        var t = S.rows.filter(function(x){return x.id===r.id;})[0];
+        if(t){ t.ls = r.ls; t.ch = r.ch; }
+      });
+    }catch(e){}
+  }
+
+  /* ============ TABS ============ */
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on");});
+      document.querySelectorAll(".card").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      $("c-"+b.dataset.t).classList.add("on");
+    });
+  });
+
+  /* ============ FII ============ */
+  function renderFII(){
+    var tb = $("fbody"); tb.innerHTML = "";
+    S.rows.forEach(function(r,i){
+      var tr = document.createElement("tr");
+      var cls = r.p==="FII"?"tint-fii":(r.p==="Client"?"tint-cli":(r.p==="Pro"?"tint-pro":"tint-dii"));
+      tr.className = cls;
+      tr.innerHTML =
+        '<td class="nm">'+r.p+'<small>'+r.s+'</small></td>'+
+        '<td><input type="number" step="0.01" data-i="'+i+'" data-f="ls" value="'+(r.ls===null?"":r.ls)+'" placeholder="—"></td>'+
+        '<td><input type="number" step="1" data-i="'+i+'" data-f="ch" value="'+(r.ch===null?"":r.ch)+'" placeholder="—"></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll("input").forEach(function(el){
+      el.addEventListener("input", function(){
+        var i = +el.dataset.i, f = el.dataset.f;
+        S.rows[i][f] = num(el.value);
+        save(); calcFII();
+      });
+    });
+  }
+
+  function calcFII(){
+    var f = clamp(num($("focus").value)||60, 0, 100)/100;
+    var num_ = 0, den = 0, posw = 0, negw = 0, used = 0;
+
+    S.rows.forEach(function(r){
+      if(r.ls === null || r.ch === null) return;
+      used++;
+      var ps = r.ls >= 55 ? 1 : (r.ls <= 45 ? -1 : 0);
+      var fs = r.ch > 0 ? 1 : (r.ch < 0 ? -1 : 0);
+      var sc = (1-f)*ps + f*fs;
+      var wt = sc * r.w;
+      num_ += wt; den += Math.abs(r.w);
+      if(wt > 0) posw += wt; else negw += -wt;
+    });
+
+    var score = den ? (num_/den*100) : 0;
+    var conv  = (posw+negw) ? (posw/(posw+negw)*100) : 0;
+
+    var bias, cls;
+    if(!used){ bias = "DATA BHARO"; cls = "ba"; score = 0; }
+    else if(score >= 25){ bias="STRONG BULLISH"; cls="bg"; }
+    else if(score >= 10){ bias="MILD BULLISH"; cls="bg"; }
+    else if(score <= -25){ bias="STRONG BEARISH"; cls="br"; }
+    else if(score <= -10){ bias="MILD BEARISH"; cls="br"; }
+    else { bias="NEUTRAL / RANGE"; cls="ba"; }
+
+    $("f-score").textContent = used ? (score>=0?"+":"") + score.toFixed(1) : "—";
+    $("f-bias").textContent  = bias;
+    $("f-conv").textContent  = used ? conv.toFixed(0)+"%" : "—";
+    ["sb-score","sb-bias","sb-conv"].forEach(function(id){ $(id).className = "b " + (used?cls:"ba"); });
+
+    S._score = used ? score : null;
+    S._bias = bias;
+    S._used = used;
+
+    // reads
+    var r0 = S.rows[0], r1 = S.rows[1], r2 = S.rows[2], r5 = S.rows[5];
+    var reads = [];
+    if(r0.ls !== null){
+      reads.push(["FII Futures L/S", r0.ls.toFixed(2)+"% — "+
+        (r0.ls<=30 ? "extreme short, squeeze possible" : (r0.ls>=75 ? "extreme long, unwind risk" : "normal range"))]);
+    }
+    if(r0.ch !== null){
+      reads.push(["FII futures flow", r0.ch>0 ? "shorts kam / longs bade — pressure easing" : "shorts bade / longs kate — pressure building"]);
+    }
+    if(r1.ch !== null && r2.ch !== null){
+      reads.push(["Options = hedge?", (r1.ch>0 && r2.ch<0) ? "hedges unwound — bullish tell" : "hedges bade — downside expected"]);
+    }
+    if(r0.ls !== null){
+      reads.push(["Crowd check", S.rows[3].ls !== null && S.rows[3].ls>=60 ? "retail heavy long — caution" : "retail crowded nahi"]);
+    }
+    if(r5.ch !== null){
+      reads.push(["DII", r5.ch>0 ? "index longs badha rahe — support" : "trim kar rahe — koi cushion nahi"]);
+    }
+    $("freads").innerHTML = reads.map(function(x){
+      return '<div class="r"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';
+    }).join("");
+
+    calcGap();
+    calcLevels();
+  }
+
+  /* ============ GAP / PLAYBOOK ============ */
+  var MAT = [
+    ["STRONG BULLISH (+25+)", "Range-high breakout pe long. SL range low.", "VWAP ke upar long, dip buy, strength pe add.", "Gap-down = gift. Support pe long, SL 15m low."],
+    ["MILD BULLISH (+10 to +25)", "Chase nahi. VWAP pullback pe long.", "Support pe dip buy. Target = resistance.", "Long-only day. Gap fill ka wait, short avoid."],
+    ["NEUTRAL (-10 to +10)", "Gap-up fade ek try, chhota size.", "Range: support buy / resistance sell.", "Gap fill trade, phir range maano."],
+    ["MILD BEARISH (-25 to -10)", "Gap-up = selling opportunity.", "Rally pe short, support break pe add.", "Rally fade. Gap pura fill nahi hoga."],
+    ["STRONG BEARISH (below -25)", "Fade gap-up aggressively. SL gap high.", "Sell on rise, VWAP rejection.", "Short continuation. Gap fill hone mat do."]
+  ];
+
+  function renderMatrix(){
+    $("gmatrix").innerHTML = MAT.map(function(row,i){
+      var bg = i<2 ? "rgba(34,197,94,.12)" : (i===2 ? "rgba(245,158,11,.12)" : "rgba(239,68,68,.12)");
+      return "<tr>" + row.map(function(cell,j){
+        var style = j===0 ? 'style="text-align:left;padding-left:9px;font-weight:900;background:'+bg+'"' : 'style="text-align:left;padding-left:9px;font-size:11.5px"';
+        return "<td "+style+">"+cell+"</td>";
+      }).join("") + "</tr>";
+    }).join("");
+  }
+
+  function calcGap(){
+    var g = num($("gap").value);
+    S.gap = g;
+    var stateEl = $("gapstate"), v = $("gapv"), act = $("gap-act"), sub = $("gap-sub");
+
+    if(g === null){
+      stateEl.value = "—";
+      v.className = "verdict v-wait"; act.textContent = "GAP DAALO";
+      sub.textContent = "Gap % daalo — aaj ka action mil jayega.";
+      return;
+    }
+    var st = g >= 0.3 ? "GAP-UP" : (g <= -0.3 ? "GAP-DOWN" : "FLAT");
+    stateEl.value = st + "  (" + (g>=0?"+":"") + g.toFixed(2) + "%)";
+
+    if(S._score === null || S._used === 0){
+      v.className = "verdict v-wait"; act.textContent = "PEHLE FII DATA";
+      sub.textContent = "FII tab me 12 numbers bharo, phir action milega.";
+      return;
+    }
+
+    var sc = S._score;
+    var band = sc >= 25 ? 0 : (sc >= 10 ? 1 : (sc <= -25 ? 4 : (sc <= -10 ? 3 : 2)));
+    var col  = st === "GAP-UP" ? 1 : (st === "GAP-DOWN" ? 3 : 2);
+    var txt  = MAT[band][col];
+
+    v.className = "verdict " + (band<=1 ? "v-buy" : (band>=3 ? "v-sell" : "v-wait"));
+    act.textContent = MAT[band][0].split(" (")[0] + " · " + st;
+    sub.textContent = txt;
+  }
+
+  /* ============ LEVELS ============ */
+  function renderLevels(){
+    var tb = $("lbody"); tb.innerHTML = "";
+    S.levels.forEach(function(lv,i){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="number" step="0.05" value="'+lv.p+'" data-i="'+i+'" data-f="p"></td>'+
+        '<td><select data-i="'+i+'" data-f="t">'+
+          '<option value="sup"'+(lv.t==="sup"?" selected":"")+'>Support</option>'+
+          '<option value="res"'+(lv.t==="res"?" selected":"")+'>Resistance</option>'+
+          '<option value="piv"'+(lv.t==="piv"?" selected":"")+'>Pivot</option></select></td>'+
+        '<td><input type="text" value="'+(lv.l||"").replace(/"/g,"&quot;")+'" data-i="'+i+'" data-f="l" style="font-size:12px;font-weight:600"></td>'+
+        '<td class="dist" data-d="'+i+'">—</td>'+
+        '<td><button class="x" data-del="'+i+'">&times;</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll("input,select").forEach(function(el){
+      el.addEventListener("input", function(){
+        var i=+el.dataset.i, f=el.dataset.f;
+        if(f==="p"){ var v=num(el.value); S.levels[i].p = (v===null?el.value:v); }
+        else S.levels[i][f] = el.value;
+        save(); calcLevels();
+      });
+    });
+    tb.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        S.levels.splice(+b.dataset.del,1); save(); renderLevels(); calcLevels();
+      });
+    });
+  }
+
+  function calcLevels(){
+    var ltp = num($("ltp").value);
+    S.ltp = ltp;
+    var risk = num($("riskbudget").value) || 400;
+    S.risk = risk;
+    var cap = num($("capital").value) || 20000;
+    S.capital = cap;
+    var pct = num($("pct").value) || 2;
+    var maxRisk = Math.max(0, cap * pct / 100);
+    var allowedRisk = Math.min(risk, maxRisk);
+
+    S.levels.forEach(function(lv,i){
+      var cell = document.querySelector('[data-d="'+i+'"]');
+      if(!cell) return;
+      var p = typeof lv.p === "number" ? lv.p : num(lv.p);
+      if(ltp===null || p===null){ cell.textContent="—"; cell.className="dist"; return; }
+      var d = p - ltp;
+      cell.textContent = (d>0?"+":"")+d.toFixed(0);
+      cell.className = "dist" + (Math.abs(d)<=ZONE ? " now" : (Math.abs(d)<=25 ? " near" : ""));
+    });
+
+    var v=$("lv"), act=$("lact"), sub=$("lsub"), kv=$("lkv");
+    if(ltp===null){
+      v.className="verdict v-wait"; act.textContent="PRICE DAALO";
+      sub.textContent="Price type karo — level paas hai ya nahi, bata dunga.";
+      kv.style.display="none"; return;
+    }
+
+    var valid = S.levels.map(function(l){
+      return {p: typeof l.p==="number"?l.p:num(l.p), t:l.t, l:l.l||""};
+    }).filter(function(l){ return l.p!==null && isFinite(l.p); }).sort(function(a,b){ return a.p-b.p; });
+
+    if(!valid.length){
+      v.className="verdict v-wait"; act.textContent="LEVELS DAALO";
+      sub.textContent="Pehle support/resistance levels bharo.";
+      kv.style.display="none"; return;
+    }
+
+    var supports = valid.filter(function(l){ return l.t==="sup"; });
+    var resistances = valid.filter(function(l){ return l.t==="res"; });
+    var pivots = valid.filter(function(l){ return l.t==="piv"; });
+    function byDistance(a,b){ return Math.abs(a.p-ltp)-Math.abs(b.p-ltp); }
+    function closest(list){ return list.length ? list.slice().sort(byDistance)[0] : null; }
+    function label(l){ return l.l || (l.t==="sup"?"Support":(l.t==="res"?"Resistance":"Pivot")); }
+    function boxText(l){
+      if(!l) return "—";
+      var side = ltp===null ? "" : (l.p<ltp?" · below":(l.p>ltp?" · above":" · here"));
+      return fm(l.p)+' <small>'+label(l)+side+'</small>';
+    }
+
+    var supportBelow = supports.filter(function(l){ return l.p<=ltp; }).sort(function(a,b){ return b.p-a.p; })[0] || null;
+    var supportAbove = supports.filter(function(l){ return l.p>ltp; }).sort(function(a,b){ return a.p-b.p; })[0] || null;
+    var resistanceAbove = resistances.filter(function(l){ return l.p>=ltp; }).sort(function(a,b){ return a.p-b.p; })[0] || null;
+    var resistanceBelow = resistances.filter(function(l){ return l.p<ltp; }).sort(function(a,b){ return b.p-a.p; })[0] || null;
+    var nearestSupport = closest(supports);
+    var nearestResistance = closest(resistances);
+
+    kv.style.display="grid";
+    if($("confLtpV")) $("confLtpV").textContent = fm(ltp);
+    $("l-ns").innerHTML = boxText(nearestSupport);
+    $("l-nr").innerHTML = boxText(nearestResistance);
+
+    var buyAt = supports.filter(function(l){ return l.p<=ltp && ltp-l.p<=ZONE; })
+      .sort(function(a,b){ return (ltp-a.p)-(ltp-b.p); })[0] || null;
+    var sellAt = resistances.filter(function(l){ return l.p>=ltp && l.p-ltp<=ZONE; })
+      .sort(function(a,b){ return (a.p-ltp)-(b.p-ltp); })[0] || null;
+    var brokenSupport = supports.filter(function(l){ return l.p>ltp && l.p-ltp<=ZONE; })
+      .sort(function(a,b){ return (a.p-ltp)-(b.p-ltp); })[0] || null;
+    var brokenResistance = resistances.filter(function(l){ return l.p<ltp && ltp-l.p<=ZONE; })
+      .sort(function(a,b){ return (ltp-a.p)-(ltp-b.p); })[0] || null;
+    var nearPivot = pivots.filter(function(l){ return Math.abs(l.p-ltp)<=ZONE; }).sort(byDistance)[0] || null;
+
+    function waitState(title, message){
+      v.className="verdict v-wait"; act.textContent=title; sub.textContent=message;
+      $("l-slt").textContent="—"; $("l-rr").textContent="—"; $("l-qty").innerHTML="—";
+    }
+
+    if(buyAt && sellAt){
+      waitState("CONFLICT — NO TRADE", "Support "+fm(buyAt.p)+" aur resistance "+fm(sellAt.p)+" dono 8-point zone mein hain. Clear break/reaction ka wait karo.");
+      return;
+    }
+    if(!buyAt && !sellAt && brokenSupport && brokenResistance){
+      waitState("CONFLICT — WAIT", "Support/resistance dono cross hue hain; direction clear nahi. 15m bias aur 3m–5m close ka wait karo.");
+      return;
+    }
+    if(!buyAt && !sellAt && brokenSupport){
+      waitState("SUPPORT LOST — WAIT", label(brokenSupport)+" "+fm(brokenSupport.p)+" se price "+(brokenSupport.p-ltp).toFixed(0)+" point neeche hai. Reclaim/retest aur 3m–5m confirmation ke bina trade nahi.");
+      return;
+    }
+    if(!buyAt && !sellAt && brokenResistance){
+      waitState("RESISTANCE BROKEN — WAIT", label(brokenResistance)+" "+fm(brokenResistance.p)+" ke upar price "+(ltp-brokenResistance.p).toFixed(0)+" point hai. Retest/hold aur 3m–5m confirmation ka wait karo.");
+      return;
+    }
+    if(!buyAt && !sellAt && nearPivot){
+      waitState("PIVOT ZONE — WAIT", label(nearPivot)+" "+fm(nearPivot.p)+" ke paas ho. 15m direction aur 3m–5m trigger clear hone tak NO TRADE.");
+      return;
+    }
+    if(!buyAt && !sellAt){
+      var nearest = closest(valid);
+      var dist = nearest ? Math.abs(nearest.p-ltp) : 0;
+      var side = nearest ? (nearest.p<ltp?"neeche":"upar") : "";
+      var kind = nearest ? label(nearest)+" "+fm(nearest.p) : "koi level nahi";
+      waitState("NO TRADE", "Nearest "+kind+" "+dist.toFixed(0)+" point "+side+" hai; 8-point zone se bahar. Level reaction ka wait karo.");
+      return;
+    }
+
+    var sup = !!buyAt;
+    var at = sup ? buyAt : sellAt;
+    var entry = sup ? at.p+2 : at.p-2;
+    var slPts = 50;
+    var sl = sup ? at.p-slPts : at.p+slPts;
+    var targets = valid.filter(function(l){
+      return sup ? (l.p>entry && (l.t==="res" || l.t==="piv")) : (l.p<entry && (l.t==="sup" || l.t==="piv"));
+    }).sort(function(a,b){ return sup ? a.p-b.p : b.p-a.p; });
+    var tgt = targets.length ? targets[0].p : (sup ? at.p+50 : at.p-50);
+    var rr = Math.abs(tgt-entry)/slPts;
+    var premSl = slPts*0.5, lotRisk = premSl*LOT;
+    var lots = Math.floor(allowedRisk/lotRisk);
+
+    v.className = "verdict " + (sup?"v-buy":"v-sell");
+    act.textContent = sup ? "BUY ZONE" : "SELL ZONE";
+    sub.textContent = label(at)+" @ "+fm(at.p)+" — "+
+      (sup ? "15m bias up + 3m/5m close green ke baad long; 1m nahi." : "15m bias down + 3m/5m close red ke baad short/PE; 1m nahi.")+
+      " Trigger approx "+fm(entry)+"."+
+      (rr<1.5 ? " R:R 1.5 se kam — skip." : "")+
+      (risk>maxRisk ? " Risk field ₹"+fm(risk)+" hai; 2% cap ₹"+fm(maxRisk)+" apply kiya." : "")+
+      (lots<1 ? " 1 lot bhi 2% cap ke andar nahi — SKIP/paper only." : "");
+
+    var cf = S._conf;
+    if(cf){
+      var ok = (sup && cf.buyYes) || (!sup && cf.sellYes);
+      sub.textContent += ok ? "  ✔ Confluence YES." : "  ✘ Confluence abhi NO — wait karo.";
+    }
+
+    $("l-slt").innerHTML = '<span style="font-size:13px">SL '+fm(sl)+' → T '+fm(tgt)+'</span>';
+    $("l-rr").textContent = "1 : "+rr.toFixed(1);
+    $("l-qty").innerHTML = lots>0 ? lots+' <small>lot</small>' : '<span style="color:#f87171">0</span>';
+  }
+
+  /* ============ TRADES ============ */
+  function renderTrades(){
+    var tb=$("tbody"); tb.innerHTML="";
+    var net=0,w=0,l=0;
+    S.trades.forEach(function(t,i){
+      var p = (t.entry!=null && t.exit!=null) ? (t.exit-t.entry)*(t.qty||LOT) : null;
+      if(p!==null){ net+=p; if(p>0)w++; else if(p<0)l++; }
+      var tr=document.createElement("tr");
+      tr.innerHTML =
+        '<td><select data-i="'+i+'" data-f="side" style="font-size:12px;padding:7px 2px">'+
+          '<option value="CE"'+(t.side==="CE"?" selected":"")+'>CE</option>'+
+          '<option value="PE"'+(t.side==="PE"?" selected":"")+'>PE</option></select></td>'+
+        '<td><input type="number" step="0.05" value="'+(t.entry==null?"":t.entry)+'" data-i="'+i+'" data-f="entry"></td>'+
+        '<td><input type="number" step="0.05" value="'+(t.exit==null?"":t.exit)+'" data-i="'+i+'" data-f="exit"></td>'+
+        '<td><input type="number" value="'+(t.qty||LOT)+'" data-i="'+i+'" data-f="qty"></td>'+
+        '<td class="'+(p===null?"":(p>=0?"pos":"neg"))+'" style="font-weight:900;font-size:13px">'+
+          (p===null?"—":(p>=0?"+":"-")+"₹"+fm(Math.abs(p)))+'</td>'+
+        '<td><button class="x" data-tdel="'+i+'">&times;</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll("input,select").forEach(function(el){
+      el.addEventListener("input", function(){
+        var i=+el.dataset.i, f=el.dataset.f;
+        S.trades[i][f] = (f==="side") ? el.value : num(el.value);
+        if(f==="qty" && num(el.value)===null) S.trades[i].qty = LOT;
+        save(); renderTrades();
+      });
+    });
+    tb.querySelectorAll("[data-tdel]").forEach(function(b){
+      b.addEventListener("click", function(){ S.trades.splice(+b.dataset.tdel,1); save(); renderTrades(); });
+    });
+
+    $("netpl").textContent = (net>=0?"+":"-")+"₹"+fm(Math.abs(net));
+    $("netpl").className = "v " + (net>0?"pos":(net<0?"neg":""));
+    $("tcount").textContent = S.trades.length;
+    $("wl").textContent = w+" / "+l;
+
+    var lock=$("tlock");
+    if(S.trades.length>=MAXT){ lock.textContent="2 TRADE HO GAYE — DIN KHATAM. Chart band karo."; lock.className="lock on"; }
+    else if(S.trades.length===1){ lock.textContent="1 trade bacha — sirf A-grade setup pe."; lock.className="lock"; }
+    else { lock.textContent="Din khula hai — max 2 trade"; lock.className="lock"; }
+  }
+
+  /* ============ RISK GUARD ============ */
+  function calcRisk(){
+    var cap = num($("cap2").value)||20000;
+    var pct = num($("pct").value)||2;
+    S.capital = cap; S.pct = pct;
+
+    var maxRisk = cap*pct/100;
+    var lotCost = 100*LOT;                 // approx ATM premium 100
+    var slPts = 50;                        // proper swing SL in spot
+    var premSl = slPts*0.5;
+    var lossPerLot = premSl*LOT;
+    var lots = Math.floor(maxRisk/lossPerLot);
+
+    $("rtab").innerHTML = [
+      ["Capital", "₹"+fm(cap)],
+      ["Max risk per trade ("+pct+"%)", "₹"+fm(maxRisk)],
+      ["1 lot ATM option ka cost", "₹"+fm(lotCost)+"  ("+((lotCost/cap)*100).toFixed(1)+"% of capital)"],
+      ["Proper SL (50 spot pts) ka loss", "₹"+fm(lossPerLot)+"  ("+((lossPerLot/cap)*100).toFixed(1)+"% of capital)"],
+      ["Allowed lots", lots>0 ? lots : "0 — SKIP"]
+    ].map(function(r){
+      return "<tr><td style='text-align:left;padding-left:10px;font-size:12.5px;color:#9ca3af'>"+r[0]+
+             "</td><td style='font-weight:900;font-size:13.5px'>"+r[1]+"</td></tr>";
+    }).join("");
+
+    var v=$("riskv"), a=$("ract"), s=$("rsub");
+    if(lots>=1){
+      v.className="verdict v-buy"; a.textContent="TRADE ALLOWED — "+lots+" LOT";
+      s.textContent = "Risk ₹"+fm(maxRisk)+" budget me 1 lot fit ho raha hai. Phir bhi 2 trade/din ka rule.\n";
+    } else {
+      v.className="verdict v-sell"; a.textContent="TRADE NAHI — CAPITAL CHHOTA HAI";
+      s.textContent = "1 lot ka proper SL ₹"+fm(lossPerLot)+" hai, aapka budget ₹"+fm(maxRisk)+
+                      ". Matlab "+((lossPerLot/cap)*100).toFixed(0)+"% risk per trade — rule 2%. "+
+                      "Paper trade karo, capital badhao (₹"+fm(Math.ceil(lossPerLot/(pct/100)/1000)*1000)+" chahiye), phir wapas.";
+    }
+  }
+
+  /* ============ CONFLUENCE (tap) ============ */
+  // stored: rsi (number), vwap/st/ema/vol/ssl/bsl/div (string)
+  var CONF_DEF = {rsi:null, vwap:"", st:"", ema:"", vol:"", ssl:"", bsl:"", div:""};
+
+  function confInit(){
+    if(!S.conf) S.conf = {};
+    Object.keys(CONF_DEF).forEach(function(k){
+      if(S.conf[k] === undefined) S.conf[k] = CONF_DEF[k];
+    });
+    // paint active states
+    document.querySelectorAll(".qs").forEach(function(grp){
+      var key = grp.dataset.set;
+      var val = S.conf[key];
+      grp.querySelectorAll("b").forEach(function(b){
+        var on = String(b.dataset.v) === String(val);
+        b.className = on ? ("on " + btnTone(key, b.dataset.v)) : "";
+      });
+    });
+    var ltp = S.ltp;
+    $("confLtpV").textContent = ltp === null ? "—" : fm(ltp);
+    confEngine();
+  }
+
+  function btnTone(key, v){
+    // green = bullish answer, red = bearish answer, grey = neutral
+    var G = {rsi:{"25":"buy","38":"sell","50":"neu","62":"buy","75":"sell"},
+             vwap:{"up":"buy","down":"sell"},
+             st:{"up":"buy","down":"sell"},
+             ema:{"up":"buy","down":"sell","flat":"neu"},
+             vol:{"hi":"neu","lo":"neu"},
+             ssl:{"up":"buy","down":"sell"},
+             bsl:{"up":"buy","down":"sell"},
+             div:{"bh":"buy","br":"buy","no":"neu","sh":"sell","sr":"sell"}};
+    return (G[key] && G[key][v]) || "neu";
+  }
+
+  document.querySelectorAll(".qs").forEach(function(grp){
+    grp.querySelectorAll("b").forEach(function(b){
+      b.addEventListener("click", function(){
+        var key = grp.dataset.set, val = b.dataset.v;
+        // tapping the same value again = clear it
+        if(String(S.conf[key]) === String(val)){
+          S.conf[key] = CONF_DEF[key];
+        } else {
+          S.conf[key] = (key === "rsi") ? parseFloat(val) : val;
+        }
+        save();
+        grp.querySelectorAll("b").forEach(function(x){
+          var on = String(x.dataset.v) === String(S.conf[key]);
+          x.className = on ? ("on " + btnTone(key, x.dataset.v)) : "";
+        });
+        confEngine();
+      });
+    });
+  });
+
+  function confEngine(){
+    var c = S.conf;
+    var p = S.ltp;
+    var rows = [];
+
+    // RSI
+    if(c.rsi !== null && c.rsi !== undefined){
+      var r = c.rsi, b = 0, sl = 0, txt = "";
+      if(r < 30){ b = 1; sl = 0; txt = "oversold"; }
+      else if(r < 45){ b = -1; sl = 1; txt = "weak"; }
+      else if(r < 55){ b = 0; sl = 0; txt = "neutral"; }
+      else if(r <= 70){ b = 2; sl = -1; txt = "bullish zone"; }
+      else { b = -2; sl = 1; txt = "overbought"; }
+      rows.push({n:"RSI (14)", v: r + " · " + txt, b:b, s:sl});
+    }
+
+    // VWAP (needs price)
+    if(c.vwap && p !== null){
+      var ab = c.vwap === "up";
+      rows.push({n:"Price vs VWAP", v:(ab?"above":"below"), b:(ab?2:-2), s:(ab?-2:2)});
+    }
+
+    // Supertrend
+    if(c.st){
+      var su = c.st === "up";
+      rows.push({n:"Supertrend", v:(su?"UP":"DOWN"), b:(su?2:-2), s:(su?-2:2)});
+    }
+
+    // EMA
+    if(c.ema){
+      var eb = c.ema === "up" ? 1 : (c.ema === "down" ? -1 : 0);
+      rows.push({n:"EMA 9 / 21", v:(c.ema==="up"?"9 > 21":(c.ema==="down"?"9 < 21":"flat")), b:eb, s:-eb});
+    }
+
+    // Volume
+    if(c.vol){
+      var vi = c.vol === "hi";
+      rows.push({n:"Volume", v:(vi?"above avg":"below avg"), b:(vi?0.5:-0.5), s:(vi?0.5:-0.5)});
+    }
+
+    // SSL / BSL
+    if(c.ssl && p !== null){
+      var sa = c.ssl === "up";
+      rows.push({n:"Price vs SSL", v:(sa?"above":"below"), b:(sa?1:-1), s:(sa?-1:1)});
+    }
+    if(c.bsl && p !== null){
+      var ba = c.bsl === "up";
+      rows.push({n:"Price vs BSL", v:(ba?"above":"below"), b:(ba?1:-1), s:(ba?-1:1)});
+    }
+
+    // Divergence
+    if(c.div && c.div !== ""){
+      var m = {bh:[2,-2,"Bullish hidden"], br:[2,-2,"Bullish regular"],
+               no:[0,0,"None"], sh:[-2,2,"Bearish hidden"], sr:[-2,2,"Bearish regular"]}[c.div];
+      rows.push({n:"RSI divergence", v:m[2], b:m[0], s:m[1]});
+    }
+
+    var tb = $("crows"), v = $("cv"), act = $("cact"), sub = $("csub");
+
+    if(!rows.length){
+      tb.innerHTML = "";
+      v.className = "verdict v-wait"; act.textContent = "TAP KARO";
+      sub.textContent = "Upar buttons tap karo — jitne aate hain utne. YES/NO milega.";
+      S._conf = null; calcLevels(); return;
+    }
+
+    var bs = 0, ss = 0, max = rows.length * 2;
+    rows.forEach(function(r){ bs += r.b; ss += r.s; });
+
+    tb.innerHTML = rows.map(function(r){
+      function cell(x){
+        if(x > 0) return '<td class="pos">+'+x+'</td>';
+        if(x < 0) return '<td class="neg">'+x+'</td>';
+        return '<td style="color:#6b7280">0</td>';
+      }
+      return '<tr><td style="text-align:left;padding-left:9px;font-size:12px;font-weight:700">'+r.n+
+             '</td><td style="font-size:11.5px;color:#9ca3af">'+r.v+'</td>'+cell(r.b)+cell(r.s)+'</tr>';
+    }).join("");
+
+    var need = Math.max(3, Math.round(max * 0.45));   // ~45% of available weight
+    var enough = rows.length >= 4;                    // kam se kam 4 field
+    var buyYes = enough && bs >= need, sellYes = enough && ss >= need;
+
+    var buyPct = Math.round(bs/max*100);
+
+    if(buyYes && !sellYes){
+      v.className = "verdict v-buy"; act.textContent = "BUY — YES";
+      sub.textContent = "Score " + bs.toFixed(1) + "/" + max + " (" + buyPct + "%). " +
+        (bs >= max*0.7 ? "Strong. Level pe entry lo." : "Moderate. Qty aadhi, level pe hi entry.");
+    } else if(sellYes && !buyYes){
+      v.className = "verdict v-sell"; act.textContent = "SELL — YES";
+      sub.textContent = "Score " + ss.toFixed(1) + "/" + max + ". " +
+        (ss >= max*0.7 ? "Strong. Level pe entry lo." : "Moderate. Qty aadhi.");
+    } else if(buyYes && sellYes){
+      v.className = "verdict v-wait"; act.textContent = "CONFLICT — NO TRADE";
+      sub.textContent = "BUY " + bs.toFixed(1) + " aur SELL " + ss.toFixed(1) +
+        " dono pass. Mixed = stay out.";
+    } else {
+      v.className = "verdict v-wait"; act.textContent = "NO TRADE";
+      sub.textContent = !enough
+        ? ("Sirf " + rows.length + " field bhare hain — kam se kam 4 tap karo. Kam data = galat signal.")
+        : ("Score kam hai (BUY " + bs.toFixed(1) + ", SELL " + ss.toFixed(1) + " / " + max + "). Setup weak hai.");
+    }
+
+    S._conf = {buy:bs, sell:ss, max:max, buyYes:buyYes, sellYes:sellYes};
+    calcLevels();
+  }
+
+  /* ============ BACKUP / RESTORE ============ */
+  $("bkBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({app:"nifty-one-desk", version:1,
+      exportedAt:new Date().toISOString(), data:S}, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "one-desk-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+  });
+
+  $("rsBtn").addEventListener("click", function(){ $("rsFile").click(); });
+
+  $("rsFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var o = JSON.parse(fr.result);
+        var d = (o && o.data) ? o.data : o;
+        if(!d || !d.rows){ alert("Galat file"); return; }
+        if(!confirm("Backup se restore karna hai?")) return;
+        S.rows = d.rows;
+        ["fdate","focus","gap","levels","trades","ltp","risk","capital","pct","conf"].forEach(function(k){
+          if(d[k] !== undefined && d[k] !== null) S[k] = d[k];
+        });
+        if(!S.levels || !S.levels.length) S.levels = DEF_LEVELS.slice();
+        if(!S.trades) S.trades = [];
+        save();
+        $("fdate").value = S.fdate || "";
+        $("focus").value = S.focus;
+        if(S.gap !== null) $("gap").value = S.gap;
+        if(S.ltp !== null) $("ltp").value = S.ltp;
+        $("riskbudget").value = S.risk;
+        $("capital").value = S.capital;
+        $("cap2").value = S.capital;
+        $("pct").value = S.pct;
+        renderFII(); renderLevels(); renderTrades(); calcFII(); calcLevels(); calcRisk();
+        alert("Restore ho gaya");
+      }catch(e){ alert("File padh nahi paye"); }
+    };
+    fr.readAsText(f);
+    this.value = "";
+  });
+
+  /* ============ INIT ============ */
+  load();
+
+  $("fdate").value = S.fdate || "";
+  $("focus").value = S.focus;
+  if(S.gap !== null) $("gap").value = S.gap;
+  if(S.ltp !== null) $("ltp").value = S.ltp;
+  $("riskbudget").value = S.risk;
+  $("capital").value = S.capital;
+  $("cap2").value = S.capital;
+  $("pct").value = S.pct;
+
+  renderFII(); renderMatrix(); renderLevels(); renderTrades(); calcRisk(); calcFII(); calcLevels(); confInit();
+  $("fstamp").textContent = "offline · auto-save";
+
+  $("focus").addEventListener("input", function(){ S.focus = num(this.value)||60; save(); calcFII(); });
+  $("fdate").addEventListener("input", function(){ S.fdate = this.value; save(); });
+  $("gap").addEventListener("input", function(){ save(); calcGap(); });
+  $("ltp").addEventListener("input", function(){ save(); calcLevels(); });
+  $("riskbudget").addEventListener("input", function(){ save(); calcLevels(); });
+  $("capital").addEventListener("input", function(){ S.capital=num(this.value)||20000; $("cap2").value=S.capital; save(); calcRisk(); calcLevels(); });
+  $("cap2").addEventListener("input", function(){ S.capital=num(this.value)||20000; $("capital").value=S.capital; save(); calcRisk(); });
+  $("pct").addEventListener("input", function(){ save(); calcRisk(); });
+
+  $("addlvl").addEventListener("click", function(){
+    S.levels.push({p: Math.round(num($("ltp").value)||0)||0, t:"res", l:""});
+    save(); renderLevels(); calcLevels();
+  });
+  $("addtrade").addEventListener("click", function(){
+    S.trades.push({side:"CE", entry:null, exit:null, qty:LOT});
+    save(); renderTrades();
+  });
+  $("cleartrades").addEventListener("click", function(){
+    if(confirm("Aaj ka trade log clear karna hai?")){ S.trades=[]; save(); renderTrades(); }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "lock.nifty.desk";
+  function hash(s){
+    var h = 0x811c9dc5;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = (h*0x01000193)>>>0; }
+    var h2 = 0x811c9dc5, t = h.toString(16);
+    for (var j=0;j<t.length;j++){ h2 ^= t.charCodeAt(j); h2 = (h2*0x01000193)>>>0; }
+    return h.toString(16)+h2.toString(16);
+  }
+  var stored = localStorage.getItem(KEY);
+  var screen = document.getElementById("lockScreen");
+  var input  = document.getElementById("lockPin");
+  var err    = document.getElementById("lockErr");
+  var btn    = document.getElementById("lockBtn");
+
+  if(!stored){ screen.classList.add("hide"); return; }          // no pin set yet
+
+  function unlock(){
+    if(hash(input.value) === stored){
+      screen.classList.add("hide");
+      input.value = "";
+    } else {
+      err.textContent = "Galat PIN";
+      input.value = "";
+      input.focus();
+    }
+  }
+  btn.addEventListener("click", unlock);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter") unlock(); });
+  setTimeout(function(){ input.focus(); }, 150);
+
+  // long-press the title to change/reset the PIN
+  var lt = screen.querySelector(".lt"), tmr = null;
+  function startHold(){ tmr = setTimeout(function(){
+    var cur = prompt("Naya PIN daalo (khali chhodo = PIN hatao):");
+    if(cur === null) return;
+    if(cur === ""){ localStorage.removeItem(KEY); alert("PIN hata diya"); }
+    else if(cur.length >= 4){ localStorage.setItem(KEY, hash(cur)); alert("PIN set ho gaya"); }
+    else alert("Kam se kam 4 digit");
+  }, 1400); }
+  function endHold(){ clearTimeout(tmr); }
+  lt.addEventListener("mousedown", startHold);
+  lt.addEventListener("touchstart", startHold);
+  lt.addEventListener("mouseup", endHold);
+  lt.addEventListener("mouseleave", endHold);
+  lt.addEventListener("touchend", endHold);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a32ec13cce92ec',t:'MTc5NzMxMzk1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a32ec13cce92ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
